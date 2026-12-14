@@ -12,8 +12,10 @@ Spike at minute-bar t over window W in {1, 5} minutes:
   filters  spread at t and at t-W <= 3x stock-day median spread; >= 3 valid quotes in bars t and t-W;
            window starts >= 09:20 and ends <= 15:25 IST
   VWAP     window VWAP vs preceding equal-length window VWAP moves the same way, by >= 50% of |r_W|
-Episodes: crossings of either window on the same stock < 10 minutes apart merge; onset = first.
-Labels:   direction; idiosyncratic if |(r - beta*r_nifty)/sigma| >= 4 else market;
+Episodes: all crossings past |L| and floor, same stock, same sign, < 10 minutes apart merge;
+          onset = first crossing; kept if any crossing is confirmed (clean + VWAP).
+Labels:   direction; idiosyncratic if |(r - beta*r_nifty)/sigma| >= 4 else market (agreed rule),
+          plus scope_share = market if beta*r_nifty explains >= 50% of the move;
           sustained if >= 50% of the move is still there 10 bars after onset else transient.
 """
 
@@ -28,7 +30,9 @@ OUT = Path(__file__).parent / "out"
 DATA = Path("/home/qa/data")
 NIFTY = 256265
 K, FLOOR_BPS, SPREAD_MULT, MIN_QUOTES, VWAP_FRAC = 4.0, 25.0, 3.0, 3, 0.5
-FIRST_START, LAST_END = 9 * 60 + 20, 15 * 60 + 25  # window start / end, minute of day
+# A bar's mid is its last quote (~hh:mm:59), so a window whose start bar is 09:19 begins at
+# ~09:20:00, and one whose end bar is 15:24 ends at ~15:25:00.
+FIRST_START_BAR, LAST_END_BAR = 9 * 60 + 19, 15 * 60 + 24
 MERGE_GAP, SUSTAIN_H, BV_WIN, BV_MIN = 10, 10, 60, 20
 MU1 = np.sqrt(2 / np.pi)  # E|Z|; bipower variance = mean(|r_i||r_{i-1}|) / MU1**2
 
@@ -70,19 +74,32 @@ def main() -> None:
     # trailing bipower vol of adjusted returns, across days per stock, no overnight products
     g = g.sort_values(["token", "day", "mod"])
     ra = g["r1"] / g["f"]
-    pa = ra.abs() * ra.groupby([g.token, g.day]).shift().abs()
-    roll = pa.groupby(g.token).transform(
+    bpp = ra.abs() * ra.groupby([g.token, g.day]).shift().abs()
+    roll = bpp.groupby(g.token).transform(
         lambda s: s.rolling(BV_WIN, min_periods=BV_MIN).mean().shift())
     g["sig_loc"] = np.sqrt(roll / MU1**2)
-    # first ~20 bars of the first day have no history: fall back to that stock-day scale
-    # (a labelling convenience, not a predictor -- noted in the README)
-    g["sig_loc"] = g["sig_loc"].fillna(g["s_sd"])
+    # Bars of the first day before BV_MIN products exist have no history: fall back to that
+    # stock-day's full-day scale (look-ahead, labelling only -- see README). s_sd is a raw-return
+    # scale; it stands in for the adjusted one because f is normalised to RMS 1. The fill is
+    # confined to the first day's opening hour so it can never silently cover a later gap.
+    first_day = sorted(g.day.unique())[0]
+    opening = (g.day == first_day) & (g["mod"] < 9 * 60 + 15 + BV_WIN + 1)
+    g.loc[opening, "sig_loc"] = g.loc[opening, "sig_loc"].fillna(g.loc[opening, "s_sd"])
+    gap = g["sig_loc"].isna() & g["r1"].notna() & (g["mod"] - 1 >= FIRST_START_BAR)
+    print(f"bars with undefined local vol outside the opening fill: {gap.sum()}")
 
-    # market beta per stock from all 1m returns (labelling only)
-    ok = g["r1"].notna() & g["rn1"].notna()
-    cov = (g.loc[ok, "r1"] * g.loc[ok, "rn1"]).groupby(g.loc[ok, "token"]).mean()
-    var = (g.loc[ok, "rn1"] ** 2).groupby(g.loc[ok, "token"]).mean()
-    g["beta"] = g["token"].map(cov / var)
+    # Market beta per stock (labelling only) on non-overlapping 5-minute returns: 1-minute
+    # stock mids vs index LTPs are asynchronous and attenuate beta (Epps effect).
+    on5 = ((g["mod"] - (9 * 60 + 15)) % 5 == 0)
+    g5 = g[on5].copy()
+    g5["r5"] = g5.groupby(["token", "day"])["lm"].diff()
+    n5 = np.log(nifty[nifty.index.get_level_values("mod") % 5 == (9 * 60 + 15) % 5])
+    g5["rn5"] = n5.groupby(level="day").diff().reindex(
+        pd.MultiIndex.from_arrays([g5.day, g5["mod"]])).to_numpy()
+    g5 = g5.dropna(subset=["r5", "rn5"])
+    beta = g5.groupby("token")[["r5", "rn5"]].apply(lambda x: np.cov(x.r5, x.rn5)[0, 1] / x.rn5.var())
+    g["beta"] = g["token"].map(beta)
+    print(f"beta (5m) median {beta.median():.2f} range {beta.min():.2f}..{beta.max():.2f}")
 
     g["med_spread"] = g.groupby(["token", "day"])["spread_bps"].transform("median")
     grp = g.groupby(["token", "day"])
@@ -97,6 +114,7 @@ def main() -> None:
         L = r / sig
         rnW = (g["rn1"].groupby([g.token, g.day]).transform(lambda s: s.rolling(W, min_periods=W).sum()))
         Lidio = (r - g["beta"] * rnW) / sig
+        mkt_share = g["beta"] * rnW / r  # signed share of the move explained by beta * NIFTY
         cv, ct = g["cum_vol"], g["cum_turn"]
         cv1, ct1, cv2, ct2 = grp["cum_vol"].shift(W), grp["cum_turn"].shift(W), grp["cum_vol"].shift(2 * W), grp["cum_turn"].shift(2 * W)
         dv_now, dv_prev = cv - cv1, cv1 - cv2
@@ -111,13 +129,13 @@ def main() -> None:
         nq_start = grp["n_quotes"].shift(W)
         d = pd.DataFrame({
             "token": g.token, "day": g.day, "mod": g["mod"], "W": W, "r_bps": r * 1e4, "L": L,
-            "L_idio": Lidio, "sigma_bps": sig * 1e4, "vwap_move_bps": vwap_move * 1e4,
+            "L_idio": Lidio, "market_share": mkt_share, "sigma_bps": sig * 1e4, "vwap_move_bps": vwap_move * 1e4,
             "retained": retained, "spread_bps": g["spread_bps"], "spread_start_bps": sp_start,
             "med_spread": g["med_spread"], "n_quotes": g["n_quotes"], "n_quotes_start": nq_start, "beta": g["beta"],
             "vol_window": dv_now, "vol_prev_window": dv_prev,
         })
         # funnel counters on the in-session window population
-        sess = ((d["mod"] - W) >= FIRST_START) & (d["mod"] <= LAST_END - 1) & d["L"].notna()
+        sess = ((d["mod"] - W) >= FIRST_START_BAR) & (d["mod"] <= LAST_END_BAR) & d["L"].notna()
         c_stat = sess & (d.L.abs() >= K)
         c_floor = c_stat & (d.r_bps.abs() >= FLOOR_BPS)
         c_clean = c_floor & (d.spread_bps <= SPREAD_MULT * d.med_spread) & \
@@ -137,22 +155,51 @@ def main() -> None:
     cand = pd.concat(rows, ignore_index=True)
     cand.to_csv(OUT / "spike_candidates.csv", index=False)
 
-    s = cand[cand.stage == "confirmed"].sort_values(["token", "day", "mod", "W"])
-    # episodes: merge crossings < MERGE_GAP minutes apart per stock-day; keep first crossing
-    new_ep = (s.groupby(["token", "day"])["mod"].diff().isna()) | (s.groupby(["token", "day"])["mod"].diff() >= MERGE_GAP)
-    # diff is vs previous crossing (chain merge); onset is the first crossing of each chain
-    s["episode"] = new_ep.cumsum()
-    agg = s.groupby("episode").agg(
+    # Episodes are built from every crossing past |L| and the floor -- not only confirmed ones --
+    # so the onset is the first crossing even when that crossing failed the clean/VWAP filter.
+    # A new episode starts on a gap >= MERGE_GAP bars or a change of sign (a spike and its
+    # reversal are two episodes). Same-minute W=1 and W=5 crossings sort W=1 first.
+    s = cand.sort_values(["token", "day", "mod", "W"]).copy()
+    s["sign"] = np.sign(s.r_bps)
+    key = s.groupby(["token", "day"])
+    gap = key["mod"].diff()
+    s["episode"] = (gap.isna() | (gap >= MERGE_GAP) | (s["sign"] != key["sign"].shift())).cumsum()
+    s["is_conf"] = s.stage == "confirmed"
+    s["absL"] = s.L.abs()
+    ep = s.groupby("episode")
+    agg = ep.agg(
         token=("token", "first"), day=("day", "first"), onset_mod=("mod", "first"),
         W=("W", "first"), r_bps=("r_bps", "first"), L=("L", "first"), L_idio=("L_idio", "first"),
-        vwap_move_bps=("vwap_move_bps", "first"), retained=("retained", "first"),
-        n_crossings=("mod", "size"), last_mod=("mod", "last"), max_absL=("L", lambda x: x.abs().max()))
+        market_share=("market_share", "first"), retained=("retained", "first"),
+        first_stage=("stage", "first"), n_crossings=("mod", "size"), last_mod=("mod", "last"),
+        max_absL=("absL", "max"), confirmed=("is_conf", "any"))
+    conf = s[s.is_conf].groupby("episode").agg(
+        first_confirmed_mod=("mod", "first"), vwap_move_bps=("vwap_move_bps", "first"))
+    agg = agg.join(conf)
+    agg = agg[agg.confirmed].drop(columns="confirmed")
+    # onset_mod is the end bar of the first crossing window: the move started after the close of
+    # bar start_mod and is observable at the end of bar onset_mod (known_mod = onset_mod + 1, at
+    # hh:mm:00). Step-2 predictors may use data only up to the end of bar start_mod.
+    agg.insert(4, "start_mod", agg.onset_mod - agg.W)
+    agg.insert(5, "known_mod", agg.onset_mod + 1)
     u = pd.read_csv(DATA / "2026-12-07" / "universe.csv").set_index("instrument_token")["tradingsymbol"]
     agg.insert(0, "symbol", agg.token.map(u))
-    agg["onset"] = agg.onset_mod.map(lambda m: f"{m // 60:02d}:{m % 60:02d}")
+    hhmm = lambda m: f"{m // 60:02d}:{m % 60:02d}"  # noqa: E731
+    agg["move_start"] = (agg.start_mod + 1).map(hhmm)  # first minute of the move
+    agg["onset"] = agg.onset_mod.map(hhmm)
     agg["direction"] = np.where(agg.r_bps > 0, "up", "down")
-    agg["scope"] = np.where(agg.L_idio.abs() >= K, "idiosyncratic", "market")
+    agg["scope"] = np.where(agg.L_idio.abs() >= K, "idiosyncratic", "market")  # agreed rule
+    agg["scope_share"] = np.where(agg.market_share >= 0.5, "market", "idiosyncratic")
     agg["persistence"] = np.select([agg.retained >= 0.5, agg.retained < 0.5], ["sustained", "transient"], "n/a")
+    # reversal: the previous confirmed episode on this stock-day was the other way, < MERGE_GAP ago
+    agg = agg.sort_values(["token", "day", "onset_mod"])
+    prev = agg.groupby(["token", "day"])
+    agg["reverses_prev"] = (agg.onset_mod - prev["last_mod"].shift() < MERGE_GAP) & \
+        (agg.direction != prev["direction"].shift())
+    # cross-sectional cluster: other stocks with a confirmed onset within +-1 minute
+    cnt = agg.groupby(["day", "onset_mod"]).size()
+    agg["n_cluster"] = [sum(cnt.get((d, m + k), 0) for k in (-1, 0, 1)) - 1
+                        for d, m in zip(agg.day, agg.onset_mod)]
     agg.to_csv(OUT / "spikes.csv", index=False)
     summarize(agg, g)
 
@@ -160,13 +207,14 @@ def main() -> None:
 def summarize(e: pd.DataFrame, g: pd.DataFrame) -> None:
     print(f"\nEPISODES {len(e)} across {e.symbol.nunique()} of {g.token.nunique()} stocks")
     print(e.groupby("day").size().to_string())
-    for c in ["W", "direction", "scope", "persistence"]:
+    for c in ["W", "direction", "scope", "scope_share", "persistence", "first_stage", "reverses_prev"]:
         print(e[c].value_counts().to_string())
     print("by hour:", e.onset_mod.floordiv(60).value_counts().sort_index().to_dict())
     print("|r| bps quantiles:", e.r_bps.abs().quantile([.1, .5, .9, .99]).round(0).to_dict())
     print("top stocks:", e.symbol.value_counts().head(12).to_dict())
-    print("episodes per minute-of-day clusters (same day+minute, >=5 stocks):",
-          (e.groupby(["day", "onset_mod"]).size() >= 5).sum())
+    print("episodes in a cluster (>=10 other stocks within +-1 min; baseline median 4):", (e.n_cluster >= 10).sum())
+    print("onset later than first crossing (first crossing unconfirmed):",
+          (e.first_confirmed_mod > e.onset_mod).sum())
 
 
 if __name__ == "__main__":
