@@ -1,4 +1,4 @@
-"""Build 1-minute bars for SPOT stocks + NIFTY 50 from the raw tick capture.
+"""Build 1-minute bars for SPOT stocks, their near-month futures (FUT1) + NIFTY 50 from the raw tick capture.
 
 Source: /home/qa/data/<YYYY-MM-DD>/ticks.parquet (Kite FULL-mode snapshots) and universe.csv.
 
@@ -6,6 +6,7 @@ Per (token, minute) bar, minute = floor(exch_ts / 60) in IST:
   mid        last valid mid (b1>0, a1>0, a1>=b1) seen in the minute
   spread_bps spread at that last valid quote
   n_quotes   number of snapshots with a valid quote in the minute
+  depth5     total bid+ask quantity over 5 levels at that last valid quote
   cum_vol    last cumulative day volume seen
   cum_turn   cumulative turnover since first tick of the day, sum(d volume * ltp)
   ltp        last traded price (NIFTY: index value)
@@ -30,7 +31,8 @@ OUT = Path(__file__).parent / "out"
 DAYS = ["2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11"]
 NIFTY_TOKEN = 256265
 IST_OFFSET_S = 19800  # +05:30
-COLS = ["exch_ts", "token", "ltp", "volume", "atp", "b1", "a1"]
+COLS = ["exch_ts", "token", "ltp", "volume", "atp", "b1", "a1"] + \
+    [f"{s}q{i}" for s in "ba" for i in range(1, 6)]
 
 
 def universe() -> pd.DataFrame:
@@ -39,7 +41,7 @@ def universe() -> pd.DataFrame:
 
 def build_day(day: str) -> pd.DataFrame:
     u = universe()
-    tokens = set(u.loc[u.role == "SPOT", "instrument_token"]) | {NIFTY_TOKEN}
+    tokens = set(u.loc[u.role.isin(["SPOT", "FUT1"]), "instrument_token"]) | {NIFTY_TOKEN}
     tbl = pq.read_table(DATA / day / "ticks.parquet", columns=COLS)
     tbl = tbl.filter(pc.is_in(tbl["token"], value_set=pa.array(sorted(tokens))))
     t = tbl.to_pandas()
@@ -53,8 +55,10 @@ def build_day(day: str) -> pd.DataFrame:
     q = t[valid].copy()
     q["mid"] = (q["b1"] + q["a1"]) / 2
     q["spread_bps"] = (q["a1"] - q["b1"]) / q["mid"] * 1e4
+    q["depth5"] = q[[f"{s}q{i}" for s in "ba" for i in range(1, 6)]].sum(axis=1)
     qb = q.groupby(["token", "mod"]).agg(
-        mid=("mid", "last"), spread_bps=("spread_bps", "last"), n_quotes=("mid", "size")
+        mid=("mid", "last"), spread_bps=("spread_bps", "last"), n_quotes=("mid", "size"),
+        depth5=("depth5", "last"),
     )
     # atp is rounded to 2 decimals, so atp*volume carries an error of up to 0.005*cum_volume
     # rupees -- tens of bps on a 1-minute VWAP for a liquid name. Instead price each

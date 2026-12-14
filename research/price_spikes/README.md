@@ -1,5 +1,23 @@
 # Price spikes — step 1: identification
 
+> **v2 (current, 2026-12-14)** — high-confidence spikes on a liquid universe. Method and every
+> threshold are in the `detect.py` docstring. Run: `python3 bars.py && python3 detect.py &&
+> python3 audit.py`.
+>
+> - Universe: 98 stocks — top 100 by median daily traded value (cut-off ₹196 cr), every day
+>   ≥ ₹50 cr, tick ≤ 2 bps, median spread ≤ 5 bps (drops IDEA, FORCEMOT). `out/universe.csv`.
+> - k = 5 (Lee–Mykland 1% family-wise critical is 4.35 in these units), floor
+>   max(25 bps, 10× spread, 5 ticks), plus checks: quotes, book (spread/depth), path efficiency
+>   (W=5), VWAP, LTP, volume ≥ 2× normal, near-month future same direction ≥ 50%.
+> - Result: 644 candidate episodes → **460 confirmed** in 91 stocks (~1 per stock-day);
+>   |r| median 40 bps, median |L| 6.4; 81% sustained; 5 of 460 mostly explained by NIFTY.
+> - Audit: 50 random confirmed spikes charted (`out/audit_all.html`, `audit_a/b.png`):
+>   47 clear moves confirmed by VWAP and the future; 3 borderline (#2 LICI, #13 POLYCAB,
+>   #43 MCX: real moves, but of a size those stocks were already making in the window).
+>
+> The v1 sections below describe the earlier loose run (218 stocks, k = 4) and are kept for
+> the record.
+
 Data: `/home/qa/data/2026-12-07 … 2026-12-11` tick capture, 218 SPOT stocks + NIFTY 50.
 
 Run: `python3 bars.py && python3 detect.py` (≈15 s). Output: `out/spikes.csv` (one row per episode).
