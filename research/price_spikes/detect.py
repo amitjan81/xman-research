@@ -98,7 +98,8 @@ def rolling_sum(s: pd.Series, keys, w: int) -> pd.Series:
     return s.groupby(keys).transform(lambda x: x.rolling(w, min_periods=w).sum())
 
 
-def main() -> None:
+def build_panel() -> tuple[pd.DataFrame, pd.Series]:
+    """Universe stock-minute grid with returns, sigma, beta, futures mid (shared with model.py)."""
     b = pd.read_parquet(OUT / "bars_1m.parquet")
     u = pd.read_csv(DATA / "2026-12-07" / "universe.csv")
     uni = select_universe(b, u)
@@ -173,6 +174,12 @@ def main() -> None:
     g["flm"] = np.log(al["mid"].to_numpy())
     g["fnq"] = al["n_quotes"].to_numpy()
 
+    return g, sym
+
+
+def main() -> None:
+    g, sym = build_panel()
+    key = [g.token, g.day]
     grp = g.groupby(["token", "day"])
     rows = []
     for W in (1, 5):
