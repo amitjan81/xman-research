@@ -31,6 +31,9 @@ MIN_R = 0.02
 SLIP = 5e-4
 KS = (0.25, 0.35, 0.5, 0.75, 1.0, np.inf)
 TS = (15, 30, 60, None)
+KC = (0.5, 1.0, np.inf)          # continuation: stop x |r|
+TC = (30, 60, None)              # continuation: time exit
+GC = (None, 1.0)                 # continuation: target x |r| beyond entry
 EXIT_MOD = 15 * 60 + 15
 LAST_ENTRY = 15 * 60
 
@@ -73,6 +76,8 @@ def one(args):
     O, H, L = (np.log(piv(k).reindex_like(C).fillna(C)).to_numpy() for k in ("o", "h", "l"))
     days, mods = C.index.to_numpy(), C.columns.to_numpy()
     C = np.log(C.to_numpy())
+    flat = np.isclose(H, L)
+    lowrun, highrun = np.fmin.accumulate(L, axis=1), np.fmax.accumulate(H, axis=1)
     row = {d: i for i, d in enumerate(days)}
     col = {m: i for i, m in enumerate(mods)}
     xcol = int(np.searchsorted(mods, EXIT_MOD))
@@ -92,34 +97,59 @@ def one(args):
                "nifty_dir_bps": 1e4 * s * (n1 - n0) if n0 is not None and n1 is not None else np.nan}
         te = t + 2
         ent = O[d, te]
+        rec["entry_locked"] = bool(flat[d, max(0, t - 2):t + 1].all())  # last 3 bars h == l (price band)
         dist = -s * ((C[d, t0] + 0.3 * ev.r) - ent)
         rec["dist_bps"] = 1e4 * dist
-        if not dist > 0:
-            rec["skipped_reverted"] = True
-            out.append(rec)
-            continue
-        rec["skipped_reverted"] = False
-        fav = -s * ((L if s > 0 else H)[d, te:xcol] - ent)
-        adv = s * ((H if s > 0 else L)[d, te:xcol] - ent)
-        opn = s * (O[d, te:xcol] - ent)
-        cls = -s * (C[d, te:xcol] - ent)
-        eod = -s * (O[d, xcol] - ent) if xcol < len(mods) else cls[-1]
-        n = len(fav)
-        ht = np.flatnonzero(fav >= dist)
-        it = ht[0] if len(ht) else n
-        for k in KS:
-            hs = np.flatnonzero(adv >= k * a) if np.isfinite(k) else np.array([], int)
-            i_s = hs[0] if len(hs) else n
-            for T in TS:
+        rec["skipped_reverted"] = not dist > 0
+        nd1 = O[d + 1, 0] if d + 1 < len(days) else C[d, -1]
+
+        def fill(i, pos):
+            """Exit price at bar i (its open, or close for time exits handled by caller); if bar i is
+            locked at a band against the position, the next unlocked bar's open, else next day's open."""
+            j = i
+            while j < len(mods) and locked(d, j, pos):
+                j += 1
+            return (O[d, j], mods[j]) if j < len(mods) else (nd1, 9999)
+
+        def locked(dd, j, pos):
+            if not flat[dd, j]:
+                return False
+            return C[dd, j] <= lowrun[dd, j] + 1e-12 if pos > 0 else C[dd, j] >= highrun[dd, j] - 1e-12
+
+        for side, pos in (("fade", -s), ("cont", s)):
+            if side == "fade" and rec["skipped_reverted"]:
+                continue
+            best = pos * ((H if pos > 0 else L)[d, te:xcol] - ent)
+            worst = -pos * ((L if pos > 0 else H)[d, te:xcol] - ent)
+            n = len(best)
+            grid = ([(k, T, dist) for k in KS for T in TS] if side == "fade"
+                    else [(k, T, g * a if g else None) for k in KC for T in TC for g in GC])
+            for k, T, tgt in grid:
+                hs = np.flatnonzero(worst >= k * a) if np.isfinite(k) else np.array([], int)
+                i_s = hs[0] if len(hs) else n
+                ht = np.flatnonzero(best >= tgt) if tgt else np.array([], int)
+                it = ht[0] if len(ht) else n
                 h = min(n, T) if T else n
                 if i_s < h and i_s <= it:
-                    pnl, ex = -(max(k * a, opn[i_s]) + SLIP), "stop"
+                    i = te + i_s
+                    if locked(d, i, pos):
+                        px, xm = fill(i + 1, pos)
+                        pnl = pos * (px - ent) - SLIP
+                    else:
+                        pnl, xm = -(max(k * a, -pos * (O[d, i] - ent)) + SLIP), mods[i]
+                    ex = "stop"
                 elif it < h:
-                    pnl, ex = dist, "target"
+                    pnl, ex, xm = tgt, "target", mods[te + it]
+                elif T and h < n:
+                    i = te + h - 1
+                    px, xm = (C[d, i], mods[i]) if not locked(d, i, pos) else fill(i + 1, pos)
+                    pnl, ex = pos * (px - ent), "time"
                 else:
-                    pnl, ex = (cls[h - 1] if T and h < n else eod), "time" if T and h < n else "eod"
-                tag = f"k{k:g}_t{T or 'eod'}"
-                rec[f"pnl_{tag}"], rec[f"exit_{tag}"] = 1e4 * pnl, ex
+                    px, xm = fill(xcol, pos) if xcol < len(mods) else (C[d, -1], mods[-1])
+                    pnl, ex = pos * (px - ent), "eod"
+                tag = (f"k{k:g}_t{T or 'eod'}" if side == "fade"
+                       else f"c_k{k:g}_t{T or 'eod'}_g{(tgt / a) if tgt else 0:g}")
+                rec[f"pnl_{tag}"], rec[f"exit_{tag}"], rec[f"xmod_{tag}"] = 1e4 * pnl, ex, xm
         out.append(rec)
     return pd.DataFrame(out)
 
@@ -133,7 +163,7 @@ def main():
     with ProcessPoolExecutor(16) as ex:
         x = pd.concat(ex.map(one, [(s, tick.get(s, 0.05)) for s in syms]), ignore_index=True)
     x.to_parquet(OUT / f"v2_{which}.parquet", index=False)
-    t = x[~x.skipped_reverted.astype(bool)]
+    t = x[~x.skipped_reverted.astype(bool)]  # noqa
     print(f"{which}: {len(x):,} spikes ({x.symbol.nunique()} stocks), {len(t):,} tradeable; jump share {x.jump.mean():.0%}; "
           f"median |r| {x.r_bps.abs().median():.0f} bps; first-of-day {x.first_of_day.mean():.0%}")
 

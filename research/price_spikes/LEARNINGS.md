@@ -2,7 +2,9 @@
 
 Running record of what each experiment taught us about how NSE stocks move after a sharp
 1–5 minute move. Read before designing the next experiment; update after every one.
-Universe: 98 liquid NSE stocks, Dhan 1-min candles 2018-01 → 2026-12.
+Universe: 98 liquid NSE stocks, Dhan 1-min candles 2018-01 → 2026-12. **Survivorship caveat:**
+the universe is TODAY's F&O list ranked by today's liquidity; stocks that collapsed, delisted or
+left F&O since 2018 are missing — this flatters dip-buying (fading down-spikes).
 
 ## Market behaviour
 
@@ -34,15 +36,17 @@ Universe: 98 liquid NSE stocks, Dhan 1-min candles 2018-01 → 2026-12.
 9. **The prior-20-day market regime is not a reliable filter** (the "+46 bps when NIFTY fell
    >3%" is March 2020), **but same-day market movement matters:** spikes that carry NIFTY with
    them (NIFTY moved > 30 bps in the spike direction during the spike window) continue —
-   negative to fade in both 2018–22 and 2023–26. Fading down-spikes ("buy the dip") worked in
-   2018–22 and reversed in 2023–26. *(Corrected after Fable review 1.)*
-10. **≥ 200 bps one-shot jumps do not revert enough to fade.** Caveat: that sample held only
-    episodes whose FIRST crossing was ≥ 200 bps (sudden jumps) and missed ~8k build-up spikes.
-    The "mirror" continuation numbers were biased by flipped fill rules and are withdrawn
-    until a proper continuation simulation exists. *(Corrected after Fable review 1.)*
-11. **Tighter stops kept improving results right to the edge of the grid** (none −25 → 0.5×
-    −6 bps in 2018–22). That signals negative drift after entry — the fade position loses the
-    longer it is held — not merely a capped tail. *(Reinterpreted after Fable review 1.)*
+   negative to fade in both 2018–22 and 2023–26 (jump-only sample). On the full v2 sample,
+   fading down-spikes: daily-portfolio +24.8 bps (core 2018–22), +21.0 (H1, t 2.9), +1.2 (core
+   2023–26, flat); no evidence in 2025–26 (−2.8, CI −27 to +21). *(Updated after Fable review 2.)*
+10. **Fading ≥ 200 bps spikes (jumps + build-ups) is slightly positive in 2018–22 and flat
+    after** — see v2 result. The jump-only sample had suggested they do not revert. Mirror
+    continuation numbers withdrawn; continuation is simulated on its own (narrow C).
+    *(Updated after Fable review 2.)*
+11. **Stop behaviour depends on the sample.** On jump-only spikes, tighter stops kept improving
+    results (negative drift after entry). On the full sample with entry at the t+2 open, NO stop
+    and holding to 15:15 is best, and results improve with holding time (15 min 8.4 → 30 min
+    10.0 → 60 min 9.5 → 15:15 15.8, 2018–22 objective). *(Reversed after Fable review 2.)*
 12. **Filters chosen in-sample shrink out of sample.** The best 2018–22 filter (+52 bps) made
     −11 bps on 2023–26; train/test rank correlation across 35 filter cells was only 0.30.
     Every rule must be picked on 2018–22 and judged on 2023–26.
@@ -89,3 +93,40 @@ Data: `spikes_v2.py` (onset = first crossing ≥ 200 bps; entry at open of onset
   (3) same sign on core 2023–26; (4) enough trades for the observed SD to detect +10 bps —
   otherwise declared underpowered, no point estimate claimed. Costs also shown at 8 and 15 bps.
 - Continuation model: separately pre-registered after this result.
+
+### v2 result (Fable review 2: "record as not proven" — signed off with these wording changes)
+
+- Selected on core 2018–22: size_D ≤ 1.5, no NIFTY filter, no stop, exit 15:15. Core 2018–22
+  daily-portfolio +15.5 bps @12 (t 2.9). The drop to H1 is about what best-of-144 selection predicts.
+- Proof: (1) H1 daily-portfolio +6.5 bps @12, t 1.49, week-clustered 95% CI −2 to +15 — **FAIL**;
+  (2) 6/9 years positive, positive without best day — PASS; (3) core 2023–26 daily −4.3 (t −0.6)
+  — **FAIL**; (4) power adequate (daily SE ≈ 4.4 bps) — PASS, so the result is informative:
+  the fade edge, if any, is below ~+15 bps and not reliably above costs. **Not proven.**
+- **Payoff shape = short volatility:** ~60% of trades exit at the capped target; ~40% are held
+  to 15:15 and average −190 to −240 bps gross. Best H1 days are crash-then-rebound days
+  (2018-09-21 IL&FS/DHFL, 2020-12-21/22, 2024-07-23 Budget); worst are one-way trend days
+  (2019-09-20 corporate-tax cut, 2020-02-01 Budget, March 2020, 2020-03-06 YESBANK).
+  The fade is a bet that intraday stress reverses the same day.
+- Held-to-close losses are mostly stock-specific (residual −145 to −205 bps vs NIFTY −11 to −43).
+- Exits were modelled as filled in circuit-locked bars (YESBANK 2020-03-06) — fixed in v2.1
+  simulation (locked exit → next unlocked bar or next-day open).
+
+## Pre-registered experiment C-narrow — continuation in the groups v2 excluded (written before running)
+
+- **Sample:** first spike per stock-day with band ≤ 0 OR size_D > 1.5 (exactly the trades v2's
+  rules removed). Skip entries where the last 3 bars were locked (h = l). H1's such trades were
+  never looked at → clean holdout.
+- **Trade:** WITH the spike. Entry at open of onset+2. Stop k × |r| against, filled at max(stop,
+  open) + 5 bps; locked exits move to the next unlocked bar or next-day open. Optional target
+  g × |r| beyond entry (limit). Time exit at T minutes or 15:15.
+- **Grid (18 cells):** k ∈ {0.5, 1, none}; T ∈ {30, 60, 15:15}; g ∈ {none, 1}.
+- **Sizing:** equal capital per day across that day's trades, at most 10 trades a day (earliest).
+- **Objective (core 2018–22):** median of yearly daily-portfolio mean net @12 bps, years with
+  ≥ 20 trades. **Kill rule:** best ≤ 0 → no continuation edge in these groups.
+- **Proof (H1, all years):** daily-portfolio mean net @12 > 0 with week-clustered t ≥ 2; ≥ 60% of
+  years positive; positive without the best week; core 2023–26 same sign (consistency only);
+  power stated from the observed daily SD. Costs also at 8 and 15.
+- **Secondary (reported, not selected):** band ≤ 0 vs size > 1.5; up vs down; NIFTY-hedged P&L
+  over the actual holding window.
+- **Interpretation fixed in advance:** a pass means "these spikes carry information — trade with
+  them"; a fail with positive gross means the move continues but not enough to pay costs.
