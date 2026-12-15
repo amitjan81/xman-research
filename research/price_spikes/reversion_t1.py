@@ -12,6 +12,7 @@ from Sep 2025; on a holiday, the previous trading day. 'Expiry window' = the exp
 the 3 trading days before it.
 """
 
+import os
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
@@ -22,6 +23,7 @@ from load_history import load_symbol
 from spikes_ohlcv import OUT
 
 N = 40
+SPIKES = os.environ.get("SPIKES", "ohlcv_spikes_history.parquet")
 PRE = 3
 
 
@@ -43,7 +45,7 @@ def expiry_window(trading_days: list[str]) -> set[str]:
 
 def one(sym):
     rng = np.random.default_rng(abs(hash(sym)) % 2**32)
-    x = pd.read_parquet(OUT / "ohlcv_spikes_history.parquet", filters=[("symbol", "==", sym)])
+    x = pd.read_parquet(OUT / SPIKES, filters=[("symbol", "==", sym)])
     x = x.drop_duplicates(["day", "onset_mod"])
     if x.empty:
         return pd.DataFrame()
@@ -102,7 +104,7 @@ def table(m: pd.DataFrame) -> pd.DataFrame:
 
 
 def main():
-    x = pd.read_parquet(OUT / "ohlcv_spikes_history.parquet")
+    x = pd.read_parquet(OUT / SPIKES)
     with ProcessPoolExecutor(16) as ex:
         m = pd.concat(ex.map(one, sorted(x.symbol.unique())), ignore_index=True)
     cal = sorted(load_symbol("NIFTY_INDEX").day.unique())
@@ -122,7 +124,8 @@ def main():
         rev=lambda d: (100 * d.rev).round(0), chanceV=lambda d: (100 * d.chanceV).round(0)).T.to_string())
     print(f"\nexpiry-window days: {len(exp)} of {len(cal)} sessions; median overnight gap toward reversal "
           f"{-e.gap_R.median():.2f} of the move")
-    m.to_csv(OUT / "reversion_t1.csv", index=False)
+    m.to_csv(OUT / ("reversion_t1.csv" if SPIKES == "ohlcv_spikes_history.parquet" else
+                    "reversion_t1_" + SPIKES.replace(".parquet", ".csv")), index=False)
 
 
 if __name__ == "__main__":

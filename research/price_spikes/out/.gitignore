@@ -4,3 +4,4 @@ universe_liquidity.csv
 tickfeat_1m.parquet
 model1_rows.parquet
 ohlcv_ticks_1m.parquet
+daily_spikes_m0.25.parquet
