@@ -28,6 +28,7 @@ from spikes_ohlcv import OUT
 
 SPIKES = os.environ.get("SPIKES", "daily_spikes_m0.5.parquet")
 WAIT = 5
+THRU = 2e-4
 
 
 def pctb(x, mu, sd):
@@ -89,7 +90,9 @@ def one(sym):
             dd = fe(target)
             if dd > 0:
                 h = b.max() >= dd
-                rec.update(hit=h, pnl=1e4 * (dd if h else fe(C[d, -1])), dist_bps=1e4 * dd)
+                h2 = b.max() >= dd + THRU  # conservative: the limit fills only if price trades through it
+                rec.update(hit=h, pnl=1e4 * (dd if h else fe(C[d, -1])), dist_bps=1e4 * dd,
+                           hit_thru=h2, pnl_thru=1e4 * (dd if h2 else fe(C[d, -1])))
         out.append(rec)
     return pd.DataFrame(out)
 
