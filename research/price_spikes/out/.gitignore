@@ -3,3 +3,4 @@ spike_candidates.csv
 universe_liquidity.csv
 tickfeat_1m.parquet
 model1_rows.parquet
+ohlcv_ticks_1m.parquet
