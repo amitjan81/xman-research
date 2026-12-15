@@ -1,4 +1,5 @@
-"""Fetch 1-minute Dhan candles for the 98-stock spike universe + NIFTY, 2018-01-01 -> 2026-12-11.
+"""Fetch 1-minute Dhan candles for the 98-stock spike universe + NIFTY (or, with `holdout`,
+the 120 F&O stocks outside it — the untouched holdout H1), 2018-01-01 -> 2026-12-11.
 
 Additive and idempotent: writes one JSON per (symbol, chunk) into the shared dhan_equity_min
 dataset and skips files already there. Chunk boundaries up to 2026-08-24 match the existing
@@ -38,8 +39,14 @@ def main():
     eq = sm[(sm.SEM_INSTRUMENT_NAME == "EQUITY") & (sm.SEM_EXM_EXCH_ID == "NSE") & (sm.SEM_SERIES == "EQ")]
     sid = dict(zip(eq.SEM_TRADING_SYMBOL, eq.SEM_SMST_SECURITY_ID))
     uni = pd.read_csv(pathlib.Path(__file__).parent / "out" / "universe.csv")
-    targets = [(s, str(sid[s]), "NSE_EQ", "EQUITY") for s in sorted(uni[uni.keep].symbol)]
-    targets.append(("NIFTY_INDEX", "13", "IDX_I", "INDEX"))
+    holdout = len(sys.argv) > 1 and sys.argv[1] == "holdout"  # the 120 F&O stocks outside the 98
+    names = sorted(uni[~uni.keep].symbol if holdout else uni[uni.keep].symbol)
+    missing = [s for s in names if s not in sid]
+    if missing:
+        print("no scrip-master id:", missing, flush=True)
+    targets = [(s, str(sid[s]), "NSE_EQ", "EQUITY") for s in names if s in sid]
+    if not holdout:
+        targets.append(("NIFTY_INDEX", "13", "IDX_I", "INDEX"))
     jobs = []
     for s, i, seg, typ in targets:
         (OUT / s).mkdir(parents=True, exist_ok=True)
