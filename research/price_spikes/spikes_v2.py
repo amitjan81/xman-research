@@ -76,7 +76,8 @@ def one(args):
     O, H, L = (np.log(piv(k).reindex_like(C).fillna(C)).to_numpy() for k in ("o", "h", "l"))
     days, mods = C.index.to_numpy(), C.columns.to_numpy()
     C = np.log(C.to_numpy())
-    flat = np.isclose(H, L)
+    real = piv("v").reindex_like(piv("c")).notna().to_numpy()  # minutes that actually traded
+    flat = np.isclose(H, L) & real
     lowrun, highrun = np.fmin.accumulate(L, axis=1), np.fmax.accumulate(H, axis=1)
     row = {d: i for i, d in enumerate(days)}
     col = {m: i for i, m in enumerate(mods)}

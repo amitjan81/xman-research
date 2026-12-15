@@ -4,7 +4,10 @@ Running record of what each experiment taught us about how NSE stocks move after
 1–5 minute move. Read before designing the next experiment; update after every one.
 Universe: 98 liquid NSE stocks, Dhan 1-min candles 2018-01 → 2026-12. **Survivorship caveat:**
 the universe is TODAY's F&O list ranked by today's liquidity; stocks that collapsed, delisted or
-left F&O since 2018 are missing — this flatters dip-buying (fading down-spikes).
+left F&O since 2018 are missing. **Quantified (Fable review 3):** 36% of core and 40% of H1 v2
+trades fall in months when the stock was NOT yet in F&O (63–70% in 2022–24: SUZLON, RVNL,
+MAZDOCK, PAYTM, BSE, Adani names...). Those months hold most of the apparent edges — see L15.
+All results must use point-in-time F&O member months (membership.py).
 
 ## Market behaviour
 
@@ -37,8 +40,9 @@ left F&O since 2018 are missing — this flatters dip-buying (fading down-spikes
    >3%" is March 2020), **but same-day market movement matters:** spikes that carry NIFTY with
    them (NIFTY moved > 30 bps in the spike direction during the spike window) continue —
    negative to fade in both 2018–22 and 2023–26 (jump-only sample). On the full v2 sample,
-   fading down-spikes: daily-portfolio +24.8 bps (core 2018–22), +21.0 (H1, t 2.9), +1.2 (core
-   2023–26, flat); no evidence in 2025–26 (−2.8, CI −27 to +21). *(Updated after Fable review 2.)*
+   fading down-spikes (after lock fix): +24.2 (core 2018–22), +19.5 (H1, t 2.6), −2.2 (core
+   2023–26) — but within F&O member months only +20.0 / +11.3 (t 1.1) / −10.2: see L15.
+   *(Updated after Fable reviews 2–3.)*
 10. **Fading ≥ 200 bps spikes (jumps + build-ups) is slightly positive in 2018–22 and flat
     after** — see v2 result. The jump-only sample had suggested they do not revert. Mirror
     continuation numbers withdrawn; continuation is simulated on its own (narrow C).
@@ -52,6 +56,18 @@ left F&O since 2018 are missing — this flatters dip-buying (fading down-spikes
     Every rule must be picked on 2018–22 and judged on 2023–26.
 13. **Expiry days show no stable effect** (+9 bps in 2018–22, −9 in 2023–26).
 14. **2020 dominates** large-spike counts (44% of ≥ 200 bps spikes); judge results by year.
+15. **The apparent spike edges were survivorship, not market behaviour.** Restated on
+    point-in-time F&O member months (daily-portfolio net @12, week-clustered t; restate.py):
+    | test | core 2018–22 member | core 2023–26 member | H1 member | non-member months (core/H1) |
+    |---|---|---|---|---|
+    | v2 fade, all | +10.4 (t 1.6) | −12.5 | +2.3 (t 0.4) | +11.4 / +9.7 |
+    | v2 fade, down-spikes | +20.0 (t 2.2) | −10.2 | +11.3 (t 1.1) | +28.5 (t 2.5) / +33.0 (t 3.0) |
+    | C-narrow (continuation) | +28.5 (t 1.9) | +34.3 | −2.9 (t −0.2) | −13.5 / +30.5 |
+    Buying dips in stocks that later became popular enough to join F&O "worked"; within the
+    stocks actually in F&O at the time, neither fading nor following ≥ 200 bps spikes shows an
+    edge that survives an untouched holdout.
+16. **Circuit locks matter:** 45 H1 trades that hit a price-band lock and could only exit the next
+    day cost the v2 rule ~3 bps a day. Model locked exits always.
 
 ## Method lessons
 
@@ -98,16 +114,15 @@ Data: `spikes_v2.py` (onset = first crossing ≥ 200 bps; entry at open of onset
 
 - Selected on core 2018–22: size_D ≤ 1.5, no NIFTY filter, no stop, exit 15:15. Core 2018–22
   daily-portfolio +15.5 bps @12 (t 2.9). The drop to H1 is about what best-of-144 selection predicts.
-- Proof: (1) H1 daily-portfolio +6.5 bps @12, t 1.49, week-clustered 95% CI −2 to +15 — **FAIL**;
-  (2) 6/9 years positive, positive without best day — PASS; (3) core 2023–26 daily −4.3 (t −0.6)
-  — **FAIL**; (4) power adequate (daily SE ≈ 4.4 bps) — PASS, so the result is informative:
+- Proof: (1) H1 daily-portfolio +6.5 bps @12, t 1.49, week-clustered 95% CI −2 to +15 — **FAIL**
+  (after the circuit-lock exit fix: +3.5, t 0.76, CI ≈ −6 to +13); (2) 6/9 years positive,
+  positive without best day — PASS; (3) core 2023–26 daily −4.3 (−6.5 after lock fix) — **FAIL**; (4) power adequate (daily SE ≈ 4.4 bps) — PASS, so the result is informative:
   the fade edge, if any, is below ~+15 bps and not reliably above costs. **Not proven.**
 - **Payoff shape = short volatility:** ~60% of trades exit at the capped target; ~40% are held
   to 15:15 and average −190 to −240 bps gross. Best H1 days are crash-then-rebound days
   (2018-09-21 IL&FS/DHFL, 2020-12-21/22, 2024-07-23 Budget); worst are one-way trend days
   (2019-09-20 corporate-tax cut, 2020-02-01 Budget, March 2020, 2020-03-06 YESBANK).
   The fade is a bet that intraday stress reverses the same day.
-- Held-to-close losses are mostly stock-specific (residual −145 to −205 bps vs NIFTY −11 to −43).
 - Exits were modelled as filled in circuit-locked bars (YESBANK 2020-03-06) — fixed in v2.1
   simulation (locked exit → next unlocked bar or next-day open).
 
@@ -130,3 +145,17 @@ Data: `spikes_v2.py` (onset = first crossing ≥ 200 bps; entry at open of onset
   over the actual holding window.
 - **Interpretation fixed in advance:** a pass means "these spikes carry information — trade with
   them"; a fail with positive gross means the move continues but not enough to pay costs.
+
+### C-narrow result — FAILED its pre-registration, not supported (Fable review 3)
+
+- Chosen on core 2018–22: with the spike, no stop, target 1×|r|, else 15:15.
+- H1: daily +14.4 bps @12, week-clustered t 1.22 (95% CI ≈ −9 to +38) — FAIL; 5/9 years — FAIL;
+  positive without best week — pass; core 2023–26 same sign — pass.
+- The positive pieces came from different subgroups in each set (size > 1.5 in core, band ≤ 0
+  in H1), and within F&O member months H1 is −2.9 (restated). Part of the gross was market
+  drift: NIFTY moved +3 to +14 bps with the position; a beta-1 hedge cuts 2018–22 from 15.2 to 9.9.
+- Not to be retested on H3 as is.
+
+### Economics if any edge were real (Fable review 3)
++10 to +20 bps a day on ~50–100 trade-days a year at ~200 bps daily SD ≈ annual Sharpe 0.4–1.0,
+with a short-volatility payoff and circuit-lock tails. Owner go/no-go needed before more data spend.

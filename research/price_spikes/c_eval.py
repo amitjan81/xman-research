@@ -69,8 +69,8 @@ def hedged(x, col, nifty):
     """NIFTY move over each trade's actual holding window, in the position's direction."""
     xm = col.replace("pnl_", "xmod_")
     s = np.sign(x.r_bps)
-    ent = [nifty.get((d, m + 2)) for d, m in zip(x.day, x.onset_mod)]
-    ext = [nifty.get((d, min(int(e), 929))) if e < 9999 else np.nan for d, e in zip(x.day, x[xm])]
+    ent = [nifty.get((d, m + 1)) for d, m in zip(x.day, x.onset_mod)]  # close of onset+1 = open of onset+2
+    ext = [nifty.get((d, min(int(e) - 1, 929))) if e < 9999 else np.nan for d, e in zip(x.day, x[xm])]
     mk = 1e4 * s * (np.array(ext, float) - np.array(ent, float))
     ok = np.isfinite(mk)
     beta = np.cov(x[col][ok], mk[ok])[0, 1] / np.var(mk[ok])

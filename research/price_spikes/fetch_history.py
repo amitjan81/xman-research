@@ -22,6 +22,7 @@ from xman_backtest.dhan.client import DhanClient  # noqa: E402
 OUT = pathlib.Path("/home/qa/runtime/data/backtest/datasets/dhan_equity_min")
 SM = "/home/qa/runtime/data/backtest/dhan_raw/scrip_master/api-scrip-master-2026-08-25.csv"
 END = "2026-12-11"
+MEMBERSHIP = "/home/qa/runtime/data/backtest/datasets/nse_fo_membership/membership.json"
 
 
 def chunks():
@@ -39,8 +40,14 @@ def main():
     eq = sm[(sm.SEM_INSTRUMENT_NAME == "EQUITY") & (sm.SEM_EXM_EXCH_ID == "NSE") & (sm.SEM_SERIES == "EQ")]
     sid = dict(zip(eq.SEM_TRADING_SYMBOL, eq.SEM_SMST_SECURITY_ID))
     uni = pd.read_csv(pathlib.Path(__file__).parent / "out" / "universe.csv")
-    holdout = len(sys.argv) > 1 and sys.argv[1] == "holdout"  # the 120 F&O stocks outside the 98
-    names = sorted(uni[~uni.keep].symbol if holdout else uni[uni.keep].symbol)
+    mode = sys.argv[1] if len(sys.argv) > 1 else "core"
+    holdout = mode != "core"
+    if mode == "h3":  # stocks in F&O at some point 2018+ (point-in-time membership) but not in today's 218
+        mem = json.loads(pathlib.Path(MEMBERSHIP).read_text())
+        ever = set().union(*(set(v[1]) for k, v in mem.items() if k >= "2018-01"))
+        names = sorted(ever - set(uni.symbol))
+    else:  # holdout = the 120 F&O stocks outside the 98
+        names = sorted(uni[~uni.keep].symbol if holdout else uni[uni.keep].symbol)
     missing = [s for s in names if s not in sid]
     if missing:
         print("no scrip-master id:", missing, flush=True)
