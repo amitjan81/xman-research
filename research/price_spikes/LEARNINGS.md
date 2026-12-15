@@ -244,3 +244,8 @@ then pre-registered as a stock filter for the fade/continuation models and judge
   (ii) v2 execution (target 0.3r, unhedged), 12 bps. Daily-portfolio, two-way clustered t.
 - **Side test on H1 (untouched for it):** tick_bps × direction interaction, one-sided > 0
   (core: 0.360, t 4.94); pass = t ≥ 2.
+- **Power statement (from counts only, before any H3 outcome):** H3 member months: 2,408 first
+  spikes, 73 stocks, 1,106 days (2018–22: 1,939; 2023–26: 469). Scaling H1's slope SE (≈0.08 with
+  3,479 spikes / 113 stocks) gives SE ≈ 0.10 on H3. If the true slope is 0.14 (core) to 0.25 (H1),
+  expected t ≈ 1.4–2.5 → power roughly 30–70%. A fail is therefore weak evidence against; a pass is
+  meaningful. Trade tests: bottom tercile ≈ 300–400 trades, SE ≈ 17 bps → descriptive only.
