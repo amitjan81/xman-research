@@ -169,3 +169,28 @@ SD ≈ Sharpe 0.4 at most; all fades ≈ 0. Short-volatility payoff with circuit
 ### Status (2026-12-15): Fable signed off the conclusion (review 4). Owner go/no-go pending on:
 (a) v3 down-only fade on H3 former-F&O names; (b) ≥ 150 bps threshold on member months;
 (c) dip-buying on a point-in-time liquid non-F&O universe — Fable ranks c > b > a.
+
+## Pre-registered experiment S — does stock character matter? (owner request 2026-12-15; design sent to Fable before running)
+
+Sample: v2 simulations (core 98 + H1 119), point-in-time F&O member months only, first spike per
+stock-day, entry not locked. No band/size filters (we ask which stocks, not which spikes).
+Outcome per spike, gross bps: **y = move from entry (open of onset+2) to 15:15, in the spike's
+direction** (positive = continues, negative = reverts). Secondary: v2 fade P&L (target 0.3r,
+no stop) and its net @12.
+
+**S1 — persistence.** Per stock, mean y in 2018–22 (≥ 8 spikes) vs mean y in 2023–26 (≥ 4).
+Statistics: (i) Spearman rank correlation across stocks, permutation p-value; (ii) stocks split
+into terciles on 2018–22 mean y, then the 2023–26 daily-portfolio mean y of the top vs bottom
+tercile with week-clustered t; (iii) split-half reliability within 2018–22 (odd vs even trades)
+to show how much of a stock's mean is signal vs noise. Pass = rank correlation > 0 with p < 0.05
+AND top-minus-bottom tercile difference in 2023–26 with the same sign, t ≥ 2.
+
+**S2 — trait groups.** Traits measured point-in-time (prior data only) on the spike day:
+T1 daily range D (21d median ln H/L); T2 beta to NIFTY (60 prior daily returns);
+T3 liquidity (20d median traded value); T4 share price (prior close); T5 spike frequency
+(≥ 200 bps spikes in the prior 250 sessions). Sector/PSU not available in our data — skipped.
+Tercile cut points fixed from core 2018–22. For each trait: daily-portfolio mean y of top vs
+bottom tercile. Discovery on core 2018–22; confirmation on H1 (member months) with Holm correction
+over the 5 traits (family-wise 5%); same sign required on core 2023–26. Any trait that passes is
+then pre-registered as a stock filter for the fade/continuation models and judged on H3
+(former-F&O names, member months — data downloaded, untouched).
