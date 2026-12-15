@@ -249,3 +249,22 @@ then pre-registered as a stock filter for the fade/continuation models and judge
   3,479 spikes / 113 stocks) gives SE ≈ 0.10 on H3. If the true slope is 0.14 (core) to 0.25 (H1),
   expected t ≈ 1.4–2.5 → power roughly 30–70%. A fail is therefore weak evidence against; a pass is
   meaningful. Trade tests: bottom tercile ≈ 300–400 trades, SE ≈ 17 bps → descriptive only.
+
+### H3 result (Fable review 7 — signed off with this wording)
+- **Primary PASS:** composite spikiness slope on H3 0.400, two-way clustered t 2.36 (one-sided
+  p 0.009); robust to a band ≤ 0 dummy (0.393, t 2.31). H3 is really "F&O names outside today's
+  218" (some, e.g. MRF, ACC, IGL, may still be F&O); tick sizes defaulted to 0.05 (≥ 5-tick guard only).
+- **L17. The spikiness factor is real price behaviour.** Composite slope, same ranks everywhere:
+  core 0.185 (t 1.49), H1 0.340 (t 2.90), H3 0.400 (t 2.36) — same sign in all three sets of
+  stocks, significant in both untouched holdouts, not in discovery. Spikes in quiet, low-beta,
+  rarely-spiking stocks retrace beyond NIFTY by the close; spikes in spiky/high-beta stocks don't.
+- **Direction unresolved:** core leans to up-spikes (down 0.13 / up 0.23), H1 both (0.43 / 0.30),
+  H3 down only (0.95 / −0.06). No untouched historical data left to test direction.
+- **Trade: promising, not proven.** Bottom composite tercile, v2 fade, daily-portfolio net @12:
+  core +2.9 (t 0.2, 394 trades), H1 +21.7 (t 1.9, 378), H3 +48.0 (t 2.9, 148 — 92 of them in
+  2020; 2021 negative). Expect nearer the cross-set average (~+20) than H3's +48.
+- **Forward paper trading** can check fills, slippage and locks, not prove the edge: ~100
+  qualifying spikes a year → ~600 trade-days (~6 years) to confirm +20 bps/day at SD ~250.
+- Side test tick_bps × direction on H1: FAIL (t 0.88).
+- **Next clean test available:** the same frozen composite factor on 150–200 bps spikes (H1 and
+  H3 slices never looked at) — several times the sample in quiet stocks.
