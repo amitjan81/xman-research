@@ -63,9 +63,15 @@ All results must use point-in-time F&O member months (membership.py).
     | v2 fade, all | +10.4 (t 1.6) | −12.5 | +2.3 (t 0.4) | +11.4 / +9.7 |
     | v2 fade, down-spikes | +20.0 (t 2.2) | −10.2 | +11.3 (t 1.1) | +28.5 (t 2.5) / +33.0 (t 3.0) |
     | C-narrow (continuation) | +28.5 (t 1.9) | +34.3 | −2.9 (t −0.2) | −13.5 / +30.5 |
-    Buying dips in stocks that later became popular enough to join F&O "worked"; within the
-    stocks actually in F&O at the time, neither fading nor following ≥ 200 bps spikes shows an
-    edge that survives an untouched holdout.
+    Within stocks actually in F&O at the time, fading and following ≥ 200 bps spikes were
+    **tested on an untouched holdout and not supported**: fade +2.3 bps (t 0.4, any edge
+    < ~+13 bps); continuation −2.9 (t −0.2, CI ±35 — no evidence, not proof of no edge).
+    Dip-buying's edge sits in pre-F&O months — most likely survivorship/look-ahead; a real
+    non-F&O-specific effect (fixed bands, retail flow) cannot be ruled out with this data.
+    Continuation is different: positive in core member months, absent in the holdout — not
+    replicated. Spikes from the far band toward the middle (band ≤ 0): fading them loses in
+    every set (member months, 0.5× stop: −19.9 t −2.5 / −17.4 / −27.2 t −3.2), but following
+    them did not pay after costs. *(Fable review 4 sign-off.)*
 16. **Circuit locks matter:** 45 H1 trades that hit a price-band lock and could only exit the next
     day cost the v2 rule ~3 bps a day. Model locked exits always.
 
@@ -157,5 +163,9 @@ Data: `spikes_v2.py` (onset = first crossing ≥ 200 bps; entry at open of onset
 - Not to be retested on H3 as is.
 
 ### Economics if any edge were real (Fable review 3)
-+10 to +20 bps a day on ~50–100 trade-days a year at ~200 bps daily SD ≈ annual Sharpe 0.4–1.0,
-with a short-volatility payoff and circuit-lock tails. Owner go/no-go needed before more data spend.
+On restated member-month numbers: down-only fade ~+11 bps/day × ~70 trade-days/yr at ~200 bps
+SD ≈ Sharpe 0.4 at most; all fades ≈ 0. Short-volatility payoff with circuit-lock tails. Owner go/no-go needed before more data spend.
+
+### Status (2026-12-15): Fable signed off the conclusion (review 4). Owner go/no-go pending on:
+(a) v3 down-only fade on H3 former-F&O names; (b) ≥ 150 bps threshold on member months;
+(c) dip-buying on a point-in-time liquid non-F&O universe — Fable ranks c > b > a.
