@@ -194,3 +194,25 @@ bottom tercile. Discovery on core 2018–22; confirmation on H1 (member months) 
 over the 5 traits (family-wise 5%); same sign required on core 2023–26. Any trait that passes is
 then pre-registered as a stock filter for the fade/continuation models and judged on H3
 (former-F&O names, member months — data downloaded, untouched).
+
+### Experiment S — revised after Fable review 5 (supersedes the design above; written before running)
+- **Primary outcome:** y_rel = (move from entry to the 15:15 exit in the spike's direction − 1 × NIFTY
+  over the same window in that direction) / |r|. Positive = continues beyond the market.
+  Secondary: same in bps. Sample: core + H1, F&O member months, first spike per stock-day, entry
+  not locked; trades whose exit slipped to the next day (locks) are dropped from y_rel.
+- **S0 (run first) — how much do stocks really differ?** Residualise y_rel on direction, size_D,
+  band and year; per-stock mean residual and its SE; between-stock SD τ by the DerSimonian–Laird
+  moment estimator, 95% CI by bootstrapping stocks (500×); empirical-Bayes shrunken per-stock
+  estimates. (statsmodels is not installed in the shared runtime venv, so the crossed mixed model
+  is replaced by this moment method; shared-day shocks stay in the within-stock noise.)
+  Reading: τ indistinguishable from 0 → stock identity explains nothing measurable.
+- **S1 — persistence:** split-half reliability by calendar (odd vs even months) of per-stock mean
+  y_rel, Spearman–Brown corrected. If < 0.2, S1 is declared uninformative (no further test).
+- **S2 — traits** (monthly percentile rank within that month's member universe, using the prior
+  month's average trait): T1 D, T2 beta, T3 liquidity, T4 tick size in bps (replaces price),
+  T5 spike frequency, T6 prior-60-day 5-min return autocorrelation (all bars). Trait correlations
+  reported first. Test: per-spike OLS of y_rel on trait rank + direction + size_D + band + year
+  dummies, errors clustered two-way by stock and week. Discovery: core, all years. Confirmation:
+  ALL 6 traits on H1 member months, one-sided in the discovery sign, Holm over 6. Secondary:
+  trait × direction. Terciles shown for display only. H3 (former-F&O, member months) is the final
+  test for any trait that passes.
