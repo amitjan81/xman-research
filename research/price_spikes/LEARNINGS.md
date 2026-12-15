@@ -216,3 +216,31 @@ then pre-registered as a stock filter for the fade/continuation models and judge
   ALL 6 traits on H1 member months, one-sided in the discovery sign, Holm over 6. Secondary:
   trait × direction. Terciles shown for display only. H3 (former-F&O, member months) is the final
   test for any trait that passes.
+
+### Experiment S result (Fable review 6 — signed off with these words)
+- **Stock identity explains at most ~0.1 of the spike (~20 bps)** (DerSimonian–Laird τ is a
+  ceiling: shared-day shocks inflate it). A stock's own past results should be shrunk ~80% toward
+  the average — ranking stocks by past P&L is noise. S1 (persistence) uninformative.
+- **One "spikiness" factor matters** (spike frequency, beta, daily range — rank-correlated
+  0.45–0.64): spikes in quiet, low-beta, rarely-spiking stocks retrace **0.10–0.20 of the spike
+  beyond NIFTY by 15:15 (~23–49 bps gross)**; spiky/high-beta stocks' spikes do not. Not detected
+  in discovery (core t 1.2–1.4), confirmed on H1 (spikefreq t 3.0, beta t 2.75, Holm pass). H1's
+  −0.20 is best-of-six (likely inflated); core −0.10 the other bound. Robust to leave-one-stock-out
+  and to dropping 2020. Weaker in 2024–26. Bottom tercile holds only 13–15% of spikes.
+- As a trade it barely clears costs: v2-style fade in the bottom spikefreq tercile ≈ +2 bps net
+  (core) / +13 (H1) at 12 bps. **A real behavioural difference, at best marginal after costs.**
+
+## Pre-registered H3 test (written before any H3 outcome is looked at)
+- **H3:** former-F&O names not in today's 218 that have Dhan data, F&O member months only.
+- **Score (fixed now):** composite = equal-weight mean of the monthly ranks of spikefreq, beta and
+  D, each ranked within the month's FULL member universe (core + H1 + H3), prior-month values.
+  Secondary: spikefreq rank alone.
+- **Primary (gate):** per-spike OLS of y_rel on composite rank (+ direction, size_D, band, year),
+  two-way clustered (stock, week); one-sided slope > 0; pass = t ≥ 2. Robustness: add a band ≤ 0
+  indicator. Report number of spikes dropped for next-day (locked) exits, 2024–26 separately,
+  up/down split.
+- **Trade tests (descriptive; power stated from counts before P&L):** bottom composite tercile —
+  (i) market-neutral fade (stock vs NIFTY futures, beta 1) entry → 15:15, no target, cost 12 + 2 bps;
+  (ii) v2 execution (target 0.3r, unhedged), 12 bps. Daily-portfolio, two-way clustered t.
+- **Side test on H1 (untouched for it):** tick_bps × direction interaction, one-sided > 0
+  (core: 0.360, t 4.94); pass = t ≥ 2.

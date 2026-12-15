@@ -160,7 +160,16 @@ def main():
     u = pd.read_csv(DATA / DAYS[0] / "universe.csv")
     tick = dict(zip(u[u.role == "SPOT"].tradingsymbol, u[u.role == "SPOT"].tick_size))
     uni = pd.read_csv(OUT / "universe.csv")
-    syms = sorted(uni[uni.keep].symbol if which == "core" else uni[~uni.keep].symbol)
+    if which == "h3":  # former-F&O names (point-in-time membership) not in today's 218, with Dhan data
+        import json
+        from membership import MEMBERSHIP
+        mem = json.loads(open(MEMBERSHIP).read())
+        ever = set().union(*(set(v[1]) for k, v in mem.items() if k >= "2018-01"))
+        root = "/home/qa/runtime/data/backtest/datasets/dhan_equity_min"
+        import os
+        syms = sorted(s for s in ever - set(uni.symbol) if os.path.isdir(f"{root}/{s}"))
+    else:
+        syms = sorted(uni[uni.keep].symbol if which == "core" else uni[~uni.keep].symbol)
     with ProcessPoolExecutor(16) as ex:
         x = pd.concat(ex.map(one, [(s, tick.get(s, 0.05)) for s in syms]), ignore_index=True)
     x.to_parquet(OUT / f"v2_{which}.parquet", index=False)
