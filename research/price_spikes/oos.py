@@ -9,6 +9,7 @@ target) and 'through' (price must trade 2 bps past it). Costs are round-trip bps
 """
 
 import itertools
+import os
 
 import numpy as np
 import pandas as pd
@@ -20,6 +21,7 @@ COSTS = (0.0, 5.0, 8.0, 10.0)
 B = (-np.inf, 0.2, 0.35, 0.5, 0.65, 0.8, 1.0)
 V = (2.0, 3.0, 4.0, 6.0, np.inf)
 MIN_N = 300
+ALL_DAYS = os.environ.get("ALL_DAYS") == "1"  # include expiry day + 3 days before
 
 
 def sel(m, b, v):
@@ -27,7 +29,8 @@ def sel(m, b, v):
 
 
 def main():
-    m = pd.read_csv(OUT / "trade_context_daily_spikes_m0.5.csv").dropna(subset=["pnl", "bb_day", "vol_post_vs_normal"])
+    src = "trade_context_all_daily_spikes_m0.5.csv" if ALL_DAYS else "trade_context_daily_spikes_m0.5.csv"
+    m = pd.read_csv(OUT / src).dropna(subset=["pnl", "bb_day", "vol_post_vs_normal"])
     m["y"] = m.day.str[:4].astype(int)
     tr, te = m[m.y <= 2022], m[m.y >= 2023]
     grid = []
@@ -59,7 +62,11 @@ def main():
     print(f"\ntest trade distribution net bps: p5 {q.quantile(.05):.0f}, p25 {q.quantile(.25):.0f}, "
           f"median {q.median():.0f}, p75 {q.quantile(.75):.0f}, worst {q.min():.0f}; "
           f"t-stat of mean {q.mean() / q.std() * np.sqrt(len(q)):.2f}")
-    g.to_csv(OUT / "oos_grid.csv", index=False)
+    g.to_csv(OUT / ("oos_grid_all_days.csv" if ALL_DAYS else "oos_grid.csv"), index=False)
+    if ALL_DAYS:
+        e = m.groupby(["expiry_window", m.y >= 2023]).pnl.agg(["size", "mean"]).round(1)
+        print("\nall spikes, gross avg pnl by expiry window x test period:")
+        print(e.to_string())
 
 
 if __name__ == "__main__":

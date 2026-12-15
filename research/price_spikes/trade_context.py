@@ -108,7 +108,9 @@ def main():
     with ProcessPoolExecutor(16) as ex:
         m = pd.concat(ex.map(one, sorted(x.symbol.unique())), ignore_index=True)
     cal = sorted(d for d in load_symbol("NIFTY_INDEX").day.unique() if pd.Timestamp(d).dayofweek < 5)
-    m = m[~m.day.isin(expiry_window(cal))].copy()
+    m["expiry_window"] = m.day.isin(expiry_window(cal))
+    m.to_csv(OUT / ("trade_context_all_" + SPIKES.replace(".parquet", ".csv")), index=False)
+    m = m[~m.expiry_window].copy()
     m.to_csv(OUT / ("trade_context_" + SPIKES.replace(".parquet", ".csv")), index=False)
     pd.set_option("display.width", 220)
     print(f"=== {SPIKES}: {len(m):,} spikes; already back within 5 min: {100 * m.already_hit.mean():.1f}% ===")
