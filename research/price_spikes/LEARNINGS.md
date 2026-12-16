@@ -268,3 +268,22 @@ then pre-registered as a stock filter for the fade/continuation models and judge
 - Side test tick_bps × direction on H1: FAIL (t 0.88).
 - **Next clean test available:** the same frozen composite factor on 150–200 bps spikes (H1 and
   H3 slices never looked at) — several times the sample in quiet stocks.
+
+## Pre-registered test R150: spikiness factor on 150–200 bps spikes (written before any outcome)
+- **Why:** per Fable review 7, the H1/H3 150–200 bps slices are untouched and give several times
+  the quiet-stock sample, enough to test the trade itself, not only the behaviour.
+- **Detection:** identical v2 rules at a 150 bps threshold (`spikes_v2.py <u> 150`). Sample = F&O
+  member months, first ≥150 spike of the stock-day, not entry-locked, **onset |r| in [150, 200)**.
+  No exclusion of days that later crossed 200 (that would condition on the future and bias toward
+  reversion); instead report the share of these stock-days already in the viewed ≥200 samples.
+- **Score (frozen):** composite = mean of prior-month spikefreq, beta, D ranks within the full
+  member universe (core + H1 + H3) — the h3_test.py ranks, unchanged. Spikefreq still counts ≥200
+  spike days (the frozen definition).
+- **H-A (behaviour), primary:** H1 + H3 pooled; OLS y_rel on composite rank + direction, size_D,
+  band, year dummies; two-way clustered (stock, week); slope > 0 one-sided; pass t ≥ 2.
+- **H-B (trade):** H1 + H3 pooled, bottom composite tercile (rank ≤ 1/3), v2 fade (entry open of
+  onset+2, target start + 0.3r, no stop, exit 15:15 open, unhedged), net of 12 bps; daily-portfolio
+  mean, week-clustered t; mean > 0 one-sided; pass t ≥ 2. Power stated from counts before P&L.
+- **Descriptive:** market-neutral fade @ 14 bps; core (its lower-threshold spikes were seen in
+  early reversion work); per set; 2024–26; up/down; band ≤ 0 dummy; spikes dropped for next-day
+  exits; overlap share above.

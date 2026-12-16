@@ -13,7 +13,7 @@ Features (point-in-time): size_D = |r|/D; band = daily Bollinger %B (20 prior cl
          start price in the spike's direction; nifty_dir_bps = NIFTY move over the spike window in
          the spike's direction; first_of_day; jump.
 
-  python spikes_v2.py core|holdout   -> out/v2_<universe>.parquet
+  python spikes_v2.py core|holdout|h3 [min_bps]   -> out/v2_<universe>[_r<min_bps>].parquet
 """
 
 import sys
@@ -27,7 +27,7 @@ from load_history import load_symbol
 from spikes_ohlcv import LIVE_SATURDAYS, MIN_DAY_VALUE, OUT
 from tickfeat import DATA, DAYS
 
-MIN_R = 0.02
+MIN_R = float(sys.argv[2]) / 1e4 if len(sys.argv) > 2 else 0.02  # threshold (bps arg)
 SLIP = 5e-4
 KS = (0.25, 0.35, 0.5, 0.75, 1.0, np.inf)
 TS = (15, 30, 60, None)
@@ -172,7 +172,7 @@ def main():
         syms = sorted(uni[uni.keep].symbol if which == "core" else uni[~uni.keep].symbol)
     with ProcessPoolExecutor(16) as ex:
         x = pd.concat(ex.map(one, [(s, tick.get(s, 0.05)) for s in syms]), ignore_index=True)
-    x.to_parquet(OUT / f"v2_{which}.parquet", index=False)
+    x.to_parquet(OUT / (f"v2_{which}.parquet" if MIN_R == 0.02 else f"v2_{which}_r{MIN_R * 1e4:.0f}.parquet"), index=False)
     t = x[~x.skipped_reverted.astype(bool)]  # noqa
     print(f"{which}: {len(x):,} spikes ({x.symbol.nunique()} stocks), {len(t):,} tradeable; jump share {x.jump.mean():.0%}; "
           f"median |r| {x.r_bps.abs().median():.0f} bps; first-of-day {x.first_of_day.mean():.0%}")
