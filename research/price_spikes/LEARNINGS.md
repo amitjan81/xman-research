@@ -307,3 +307,27 @@ then pre-registered as a stock filter for the fade/continuation models and judge
   ≈ 160/√1093 × ~1.3 (clustering) ≈ 6.3 bps → +15 net gives t ≈ 2.4 (power ~65%), +5 gives
   t ≈ 0.8. **H-B stays a confirmatory test** (meaningful pass; a fail cannot rule out +5–10 net).
   Core (descriptive): 6,880 spikes, 832 bottom-tercile trades.
+
+### R150 result (Fable review 9 — signed off with this wording)
+- **H-A PASS (generalisation, not independent replication):** composite slope H1+H3 0.186
+  (t 2.28); core 0.230 (t 2.14); 2024–26 0.466 (t 2.93). The spikiness factor carries over to
+  150–200 bps spikes in the same stocks. Quiet-tercile y_rel ≈ −0.14, about the same as at ≥200.
+- **H-B FAIL, powered:** quiet-tercile v2 fade @12 = +0.4 bps/day (t 0.07, CI ≈ −12 to +13;
+  1,067 trades); @8 +4.4, @15 −2.6; market-neutral @14 ≈ +3; core −8.5; 2024–26 −1.5. Rules out
+  a net edge above ~+13 bps/day at this spike size.
+- **L18. The edge scales with |r|, costs don't.** ~0.14 × 170 ≈ 24 bps gross beyond NIFTY ≈ one
+  round trip. ≥200 quiet-stock fades *might* clear costs (core +2.9 / H1 +21.7 / H3 +48) —
+  unproven and too sparse (~100 a year) to prove quickly.
+- **Loss anatomy (quiet tercile, H1+H3):** 63% hit the 0.3r target (+112 avg); 37% ran to 15:15
+  (−136 avg, median −94); worst 5% of trades = 46% of loss. NIFTY moved −11 bps against the spike
+  (i.e. WITH the fade): the unhedged fade was *helped* by index drift — part of its small gross was
+  market, not stock. The 0.3r target caps winners while losers run.
+- **L19. Filter (strongest trade result of the study): never fade a spike in a stock outside the
+  quietest third.** v2 fade @12 / market-neutral @14, bps/day: H1+H3 mid −9.6 (t −2.4) / −10.5;
+  high −12.3 (t −3.9) / −15.8; core mid −17.2 (t −3.6) / −17.8; high −16.7 (t −3.7) / −11.1.
+  Described, not separately pre-registered, but consistent in every set.
+- **Direction (descriptive, no untouched data left):** down-spikes retrace more in the less
+  liquid names (H1, H3: down −0.22 vs up −0.07); up-spikes more in the 98 most liquid (core:
+  up −0.17 vs down −0.08), at both thresholds.
+- **Decision recommended:** stop developing intraday spike fades as a strategy. Optional, owner's
+  choice: forward-log ≥200 quiet-tercile fade signals only to check fills and locks.
