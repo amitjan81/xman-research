@@ -301,3 +301,9 @@ then pre-registered as a stock filter for the fade/continuation models and judge
     retracement 0.10–0.20 → ≈ 17–34 bps gross → ≈ 5–22 net @12. If +15 net at t = 2 is not
     detectable from the counts, H-B is declared descriptive before P&L.
   - Descriptive add-ons: target fill requiring 2 bps trade-through; composite-tercile counts.
+- **R150 power statement (counts only, before P&L):** H1 6,846 spikes / 114 stocks; H3 4,347 / 82;
+  overlap with viewed ≥200 stock-days 31–34%. Bottom composite tercile H1+H3: 1,093 trades
+  (796 + 297), ~690 days, 88 stocks. Per-trade SD ≈ 218 × 170/229 ≈ 160 bps → daily-portfolio SE
+  ≈ 160/√1093 × ~1.3 (clustering) ≈ 6.3 bps → +15 net gives t ≈ 2.4 (power ~65%), +5 gives
+  t ≈ 0.8. **H-B stays a confirmatory test** (meaningful pass; a fail cannot rule out +5–10 net).
+  Core (descriptive): 6,880 spikes, 832 bottom-tercile trades.
