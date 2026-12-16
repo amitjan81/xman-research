@@ -287,3 +287,17 @@ then pre-registered as a stock filter for the fade/continuation models and judge
 - **Descriptive:** market-neutral fade @ 14 bps; core (its lower-threshold spikes were seen in
   early reversion work); per set; 2024–26; up/down; band ≤ 0 dummy; spikes dropped for next-day
   exits; overlap share above.
+- **Changes per Fable review 8 (before any P&L):**
+  - first_of_day stays computed over ALL ≥150 episodes; a stock-day whose first ≥150 spike had
+    onset ≥200 is dropped, not replaced.
+  - **Reading of H-A:** a pass means "the spikiness factor generalises to 150–200 bps spikes in
+    the same stocks", NOT an independent replication (same H1/H3 stocks, largely same days).
+    Overlap = share of R150 stock-days with ANY spike in v2_holdout / v2_h3 (≥200), reported
+    alongside; non-overlap-day results descriptive only (future-conditioned subset).
+  - H-A and H-B gated separately (each t ≥ 2). **Only H-B licenses a trading claim.**
+  - **H-B also requires** mean > 0 excluding 2020 AND mean > 0 excluding the best week. Report
+    2024–26, trades and stocks behind the bottom tercile, and costs 8 / 12 / 15 bps (12 = pass).
+  - Power from counts on the expected net edge for this bucket: median |r| ≈ 170, target ≈ 110 bps;
+    retracement 0.10–0.20 → ≈ 17–34 bps gross → ≈ 5–22 net @12. If +15 net at t = 2 is not
+    detectable from the counts, H-B is declared descriptive before P&L.
+  - Descriptive add-ons: target fill requiring 2 bps trade-through; composite-tercile counts.
