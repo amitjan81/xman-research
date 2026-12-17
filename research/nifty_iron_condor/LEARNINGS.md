@@ -88,6 +88,6 @@
   ATM±300/±700 condor, NRML, hedged total **₹86,589 = 5.19% of notional** (2026-12-22 weekly);
   ₹81,403 (4.88%) for the 12-29 expiry. Unhedged sum of legs would be ₹2.03 lakh. Expiry-day ELM
   (+2% × 2 short legs) not in this quote → ≈ 9.19% of notional (≈ ₹1.53 lakh) on expiry day.
-- Restated at 9.19% (binding, held into expiry): peak capital ₹1.81 lakh per 75-lot → **15.9% a year,
-  max drawdown 20.8%**. At 5.19% only: ₹1.02 lakh → 28.2% a year, drawdown 37%.
+- Restated at 9.19% (binding, held into expiry): peak capital ₹1.81 lakh per 75-lot → **16.0% a year,
+  max drawdown 20.9%**. At 5.19% only: ₹1.02 lakh → 28.3% a year, drawdown 37%.
 - Snapshot at today's volatility; SPAN rises in stressed markets.
