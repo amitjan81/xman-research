@@ -91,3 +91,20 @@
 - Restated at 9.19% (binding, held into expiry): peak capital ₹1.81 lakh per 75-lot → **16.0% a year,
   max drawdown 20.9%**. At 5.19% only: ₹1.02 lakh → 28.3% a year, drawdown 37%.
 - Snapshot at today's volatility; SPAN rises in stressed markets.
+
+## 2026 loss dissection (owner request) — 12 trades, 4 wins (+447), 8 losses (−857), net −410 pts
+- Context: NIFTY fell 26,013 → 22,912 (−12%) over Jan–Mar 2026; 7 of 8 stops were put side
+  (2020–25: 25–67% put side).
+- **Type A — low-credit whipsaw (4 losses, −238):** 01-06 (−41), 01-13 (−45), 02-17 (−83, gap stop),
+  02-24 (−69). Credits 30–59 pts in calm weeks (ATM straddle 210–276; shorts 1.1–1.4 straddles away),
+  so the 2× stop sat inside a normal 250–400-pt move. 3 of 4 would have finished profitable if held.
+  Holds across all years: credit < 40 → 87 trades, avg −1.3, and 50% of those stops would have won if
+  held (vs 28% for credit ≥ 40).
+- **Type B — trend / crash weeks (4 losses, −619):** 01-20 (−89, −525 grind, stopped 15:10 on
+  expiry day), 03-02 (−218, 700-pt gap-down at Monday 09:15 = 3× credit), 03-17 (−161, −1,338 week),
+  03-24 (−151, −1,256 week). Here the stop worked: held to expiry they would have lost −946 (saved 327).
+- **Learnings (hypotheses for a pre-registered test, not tuning):** (1) a credit-multiple stop is too
+  tight when credit is small — consider a minimum credit or a σ/point-based stop; (2) in a persistent
+  downtrend the put side carries all the risk — consider closing/rolling only the threatened side or a
+  trend filter; (3) weekend/holiday gaps into expiry day produce losses > 2× credit that no stop prevents.
+- 12 trades: descriptive only.
