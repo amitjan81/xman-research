@@ -46,6 +46,8 @@ def kaggle_chain(spot):
         t = pq.read_table(ROOT / f"kaggle_2020_2024/nifty_options/year={y}/data_0.parquet",
                           columns=["ts", "expiry", "strike", "option_type", "close", "volume"]).to_pandas()
         t["expiry"] = pd.to_datetime(t.expiry)
+        # NSE moved the 2023-06-29 (Bakri Id) expiry to 06-28; the source labels that week's rows 06-29
+        t.loc[t.expiry == pd.Timestamp("2023-06-29"), "expiry"] = pd.Timestamp("2023-06-28")
         day = t.ts.dt.normalize()
         front = t[t.expiry >= day].groupby(day[t.expiry >= day]).expiry.min()
         t = t[t.expiry == day.map(front)]
@@ -107,12 +109,12 @@ def leg_series(z, K, ot):
     return s.set_index("ts")
 
 
-def run_cycle(ch, spot, settle, expiry, entry_day, prev, source):
+def run_cycle(ch, spot, settle, expiry, entry_day, prev, source, t_override=None):
     rec = {"entry_day": entry_day.date() if entry_day is not None else None, "expiry": expiry.date(),
            "source": source, "gap_days": (expiry - prev).days}
     if entry_day is None:
         return {**rec, "status": "no full session before expiry"}
-    t_entry = entry_day + ENTRY_T
+    t_entry = entry_day + ENTRY_T if t_override is None else t_override
     s0 = spot.get(t_entry, np.nan)
     if np.isnan(s0):
         return {**rec, "status": "no spot at 09:20"}
@@ -123,6 +125,9 @@ def run_cycle(ch, spot, settle, expiry, entry_day, prev, source):
     S = {k: leg_series(z, K, ot) for k, (K, ot) in strikes.items()}
     rec.update(spot=s0, atm=atm, dist_pct=100 * NEAR / s0)
     t915 = entry_day + pd.Timedelta(hours=9, minutes=15)
+    if t_override is not None:
+        t915 = max(t915, t_entry - pd.Timedelta(minutes=FRESH_MIN))
+        rec["entry_ts"] = t_entry
     for k, s in S.items():
         win = s[(s.index >= t915) & (s.index <= t_entry)]
         traded = win[win.volume > 0]
@@ -131,7 +136,7 @@ def run_cycle(ch, spot, settle, expiry, entry_day, prev, source):
         elif not win.empty:
             rec[f"{k}_in"], rec[f"{k}_age"] = win.close.iloc[-1], np.nan  # quoted row, no trade
         else:
-            nxt = s[(s.index > t_entry) & (s.index <= t_entry + pd.Timedelta(minutes=FRESH_MIN))]
+            nxt = s[(s.index > t_entry) & (s.index <= t_entry + pd.Timedelta(minutes=FRESH_MIN if t_override is None else 0))]
             if nxt.empty:
                 if k in LEGS:
                     return {**rec, "status": f"no price for {k} at entry"}
@@ -158,7 +163,7 @@ def run_cycle(ch, spot, settle, expiry, entry_day, prev, source):
     ctc0 = P.sc + P.sp - P.lc - P.lp
     sp_grid = spot.reindex(grid)
     fresh = (AGE.max(axis=1) <= FRESH_MIN)
-    hit = ctc0 + 4 * SLIP >= 2 * credit
+    hit = ctc0 >= 2 * (credit + 4 * SLIP)   # raw premiums: cost to close >= 2 x raw credit
     rec["mae_pts"] = float(credit - (ctc0 + 4 * SLIP).max())
     rec["max_up"], rec["max_dn"] = float(sp_grid.max() - s0), float(sp_grid.min() - s0)
 
@@ -212,12 +217,32 @@ def run_cycle(ch, spot, settle, expiry, entry_day, prev, source):
     return rec
 
 
+def delayed(ch, spot, settle, e, d, prev, source):
+    """Sensitivity for cycles the primary skips: enter at the first minute (from 09:20, any full day
+    before expiry, until 15:00) at which all four legs have traded in the previous 5 minutes."""
+    days = sorted(set(spot.index.normalize()) & set(pd.date_range(d if d is not None else prev + pd.Timedelta(days=1), e - pd.Timedelta(days=1))))
+    for day in days:
+        for m in pd.date_range(day + ENTRY_T, day + pd.Timedelta(hours=15), freq="1min"):
+            if m not in spot.index:
+                continue
+            r = run_cycle(ch, spot, settle, e, day, prev, source, t_override=m)
+            if r["status"] == "ok":
+                return r
+            if not r["status"].startswith("no price"):
+                break
+    return None
+
+
 def run_source(ch, spot, settle, source, only=None, first_prev=None):
     res = []
     for e, d, prev in cycles(ch, spot, first_prev):
         if only is not None and e not in only:
             continue
-        res.append(run_cycle(ch, spot, settle, e, d, prev, source))
+        r = run_cycle(ch, spot, settle, e, d, prev, source)
+        if r["status"] != "ok" and only is None:
+            dr = delayed(ch, spot, settle, e, d, prev, source)
+            r["delayed"] = dr
+        res.append(r)
     return res
 
 
@@ -229,8 +254,12 @@ def main():
     res = run_source(kch, kspot, settle, "kaggle")
     cch, cspot = corrected_chain()
     res += run_source(cch, cspot, settle, "corrected", first_prev=KAGGLE_END)
+    dl = [r.pop("delayed", None) for r in res]
     tr = pd.DataFrame(res)
     tr.to_csv(OUT / "trades.csv", index=False)
+    skipped = tr[tr.status != "ok"][["entry_day", "expiry", "status"]].reset_index(drop=True)
+    dd = pd.DataFrame([x if x else {} for x, r in zip(dl, res) if r["status"] != "ok"])
+    pd.concat([skipped, dd.add_prefix("delayed_")], axis=1).to_csv(OUT / "skipped_delayed.csv", index=False)
     # stitch check: Oct 2024 expiries on both sources
     och, ospot = corrected_chain(after=pd.Timestamp("2024-09-26"), upto=KAGGLE_END)
     ov_exp = set(och.expiry.unique())

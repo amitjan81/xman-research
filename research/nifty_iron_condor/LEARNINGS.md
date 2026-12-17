@@ -51,3 +51,25 @@
   bottom quartile (< 37) −1.1, 48% stopped. Equivalently short strike ≤ 0.9 ATM straddles away: +27.2;
   > 1.3 straddles: −1.1. A 300-pt short is far in calm weeks (tiny credit, stop only ~2× tiny) and
   near in volatile weeks. Descriptive only — candidates for a separate pre-registered test.
+
+## Fable review round 2 — changes applied; FINAL numbers (supersede the result above)
+- Stop now triggers on raw premiums (cost to close ≥ 2 × raw credit), exactly the owner's rule.
+- 2023-06 Bakri Id label artefact fixed (06-29 rows relabelled to the real 06-28 expiry): +1 cycle.
+- 2024-12-26 expiry: source has only one strike all week — data hole, skipped.
+- Skipped cycles re-run with delayed entry (first minute all four legs traded) as a sensitivity.
+- **Primary: 315 trades, +7.5 pts/trade net, t 1.6, bootstrap 95% CI −1.5 to +16.5, win 58%,
+  total +2,356 pts (≈ ₹1.8 lakh per 75-lot, 6.2 yrs), max drawdown −503, worst −218. NOT proven.**
+- **Including the 9 skipped early-2020 cycles (delayed entry, incl. both COVID-crash weeks):
+  +6.0/trade, t 1.3** — the primary result leaves out the two worst-stress weeks (−255, −129).
+- By year: 2020 +12.2, 2021 +0.3, 2022 +12.4, 2023 +4.2, 2024 +4.7, 2025 +21.1, 2026 Q1 −34.2 (12 trades).
+  Post-Tuesday switch −10.6 (30 trades, t −0.65): too few trades to judge.
+- **Stop vs no stop: +9.7 pts/trade better, paired t 2.15** — the stop is the one robust element.
+  No stop: −2.2/trade, max drawdown −2,280.
+- Stops: 121, avg −78; 22 gap stops; 35% of stopped trades would have finished profitable (held avg −103).
+- **L-IC1: when credit ≥ 200 the stop cannot fire** (a 400-wide condor never costs > 400 to close):
+  3 such trades (all won here), and the delayed 2020-03-27 entry lost −129 that way.
+- Sensitivities: 2-min confirm +6.5; next-minute fill +6.9; stop-exit slippage 1/2/3 pts +6.7/+5.2/+3.6.
+- Credit quartiles −2.9 / −2.2 / +6.7 / +28.2 — descriptive; the skipped crash weeks belong in the top
+  quartile, so caveat before any minimum-credit test.
+- Overlap check is thin (5 cycles, 1 stop).
+- Deferred: print-sanity screen; intra-minute high/low worst-case bound.
