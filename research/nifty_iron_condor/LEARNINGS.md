@@ -73,3 +73,14 @@
   quartile, so caveat before any minimum-credit test.
 - Overlap check is thin (5 cycles, 1 stop).
 - Deferred: print-sanity screen; intra-minute high/low worst-case bound.
+
+## Capital = margin (owner, 2026-12-17)
+- Margin model from ranjab's strat_engine.py: Zerodha hedged margin measured live via Kite on
+  2026-12-17 — iron condor ≈ 4.65% of notional (4.36–4.88%), plus SEBI's extra 2% ELM per short leg
+  on expiry day. Applied at today's rates to every trade (fixed 75-lot); capital = peak margin.
+- Expiry-day margin (held to expiry, so it binds): peak ₹1.70 lakh per lot → **17.0% a year**,
+  max drawdown 22% of capital. Normal-day margin only: ₹91k → 31.5% a year, drawdown 41%.
+- By year (on that year's peak expiry-day margin): 2020 +43.8%, 2021 +1.0%, 2022 +39.9%,
+  2023 +11.9%, 2024 +10.6%, 2025 +49.4%, 2026 Q1 −18.1%.
+- Caveats: today's margin rates applied to history; 4.65% was measured on ranjab's condor, not
+  verified for the 300/700 strikes.
