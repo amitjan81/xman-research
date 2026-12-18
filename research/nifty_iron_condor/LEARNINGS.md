@@ -184,3 +184,33 @@ Question: is there a rule that cuts losses in trend / crash weeks without giving
   "forward paper log", not live capital (all variants are in-sample; no combining winners without a new
   pre-registration). dhanData (ATM ± 10 strikes) is not a valid holdout.
 - Deferred: intraday high/low worst-case bound (Kaggle OHLC).
+
+### Result (run 1, before Fable result review) — no defence beats the owner's 2× premium stop
+315 paired trades, 6.1 yrs; weeks: 109 trend / 90 touch-and-revert / 116 range; 65 severe.
+V0 reproduces ic_backtest exactly (max |diff| 0.0). Fallbacks: V4 1, V6 5, V8 7 (strike unpriced → V0).
+
+| Variant | pts/trade | paired Δ vs V0 (95% block CI) | Holm p | trend wks | touch wks | range wks | 2026 Q1 Δ | return on own capital |
+|---|---|---|---|---|---|---|---|---|
+| V0 owner's rules | +7.5 | — | — | −6,845 | +3,498 | +5,703 | — | 12.8% |
+| V1 side stop | +6.2 | −1.3 (−5.8, +3.2) | 0.67 | −4,776 | +1,495 | +5,233 | +208 | 10.1% |
+| V2 spot stop | −1.6 | −9.1 (−15.6, −3.0) | 0.12 | −3,707 | −2,766 | +5,956 | +260 | −2.2% |
+| V3 wings 500 | +1.3 | −6.2 (−9.5, −2.8) | 0.01 | −5,737 | +2,104 | +4,027 | +72 | 2.3% |
+| V4 wings 600 (descr.) | +5.8 | −1.7 (−3.3, +0.2) | — | −6,387 | +3,154 | +5,065 | +1 | 10.3% |
+| V5 trend skip | +0.4 | −7.1 (−12.5, −1.8) | 0.12 | −3,819 | +1,160 | +2,775 | +117 | 0.6% |
+| V6 trend skew | +4.4 | −3.1 (−7.2, +0.9) | 0.27 | −7,262 | +3,211 | +5,444 | +42 | 6.9% |
+| V7 exit day before expiry | +1.8 | −5.7 (−10.4, −0.9) | 0.12 | −4,254 | +717 | +4,096 | +104 | 4.5% (3.0% at V0 capital) |
+| V8 tail put | +0.3 | −7.2 (−8.3, −6.2) | <0.001 | −7,770 | +2,853 | +5,021 | −155 | 0.5% |
+
+- Robust to next-minute fill and 2-pt stop slippage (same signs); with the 9 COVID weeks the sign never flips.
+  COVID weeks (V0 −407): V2 −190, V5 −201, V7 −200 are the only material improvements.
+- **L-TD1 — trend defence is paid for by touch-and-revert weeks.** Every exit rule that cuts trend-week
+  loss (V1, V2, V5, V7 save 2,000–3,100 pts) gives back as much or more in the 90 weeks that touched a
+  short strike and came back (V0 earns +3,498 there). At the moment of the move a trend week and a
+  touch-and-revert week look the same; the 2× premium stop is already the best compromise tested.
+- **L-TD2 — narrow wings don't cap losses cheaply.** 300/500 cuts the credit, tightens the stop and
+  halves range-week income; margin only falls 5.26% → 4.57% of notional (exposure margin is fixed 4%).
+- **L-TD3 — a weekly tail put held to expiry never pays.** The 2026 crash weeks settled 700–820 pts
+  down; the tail strike (≈ ATM − 1,000) expired worthless every week; cost ≈ 6 pts/week ≈ the whole edge.
+- **L-TD4 — V7 halves capital but costs more P&L than it saves:** expiry-day theta is where the edge is.
+- Signals that only win in 2026 Q1 (V1 +208, V2 +260) fail the full sample — exactly the pre-registered
+  "fitted to the trigger" case.
