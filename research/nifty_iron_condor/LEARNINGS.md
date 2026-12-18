@@ -115,3 +115,32 @@
   trend filter; (3) gap stops overshoot the 1× target, often 1.5× or more (all years: 11 of 22 gap stops > 1.5×,
   4 > 2×). (2) rests on one quarter (2020–25 put-side share of stops 25–67%): any test must cover all years.
 - 12 trades: descriptive only.
+
+## Trend / crash-week defence test — PRE-REGISTRATION (owner question 2026-12-18; written before any run)
+Question: is there a rule that cuts losses in trend / crash weeks without giving back more elsewhere?
+- **Sample:** the same 315 primary trades (2020-01 → 2026-03), identical entry/costs/settlement.
+  Sensitivity: the 9 skipped early-2020 cycles on delayed entry (they contain the COVID crash weeks).
+- **Trend week (reporting label only, not tradable):** |official settle − entry spot| ≥ 300 (spot ends
+  beyond a short strike). Everything else = "range week".
+- **Baseline V0:** owner's rules (whole-condor stop at cost to close ≥ 2 × raw credit).
+- **Variants (fixed now; one each, no parameter search):**
+  - V1 side stop — manage the call and put spreads separately; close a side when its own loss
+    ≥ total condor credit (same ₹ loss budget as V0); the other side runs to expiry or its own stop.
+  - V2 spot stop — close the condor at the first minute close where spot reaches a short strike
+    (|spot − entry spot| ≥ 300); replaces the premium stop.
+  - V3 narrow wings 300/500 — max loss capped at 200 − credit; same 2× stop rule.
+  - V4 wings 300/600.
+  - V5 trend skip — no trade if |close(t−1) − close(t−6)| (5 sessions to the prior close) ≥ entry ATM straddle.
+  - V6 trend skew — same signal; shift all four strikes 100 pts in the trend's direction
+    (down-trend: sell ATM−400 PE / ATM+200 CE, buy ATM−800 / ATM+600).
+  - V7 exit before expiry day — close at 15:15 on the last session before expiry if not stopped
+    (no expiry-day gamma; no expiry-day ELM, so capital ≈ 5.19% of notional instead of 9.19%).
+- **Metrics:** net pts/trade; paired difference vs V0 (bootstrap 95% CI, paired t); trend-week and
+  range-week P&L separately; worst trade; max drawdown; **annualised return on capital**, capital =
+  peak margin (variant's own, Zerodha basket margin measured via Kite, read-only) + max drawdown.
+  Split 2020–2025 vs 2026 Q1 (the quarter that prompted the question).
+- **Decision rule:** 7 comparisons, Holm-adjusted.
+  - ADOPT: full-sample paired gain > 0 with Holm p < 0.05, AND return on capital ≥ V0.
+  - PROMISING: trend-week loss reduced, full-sample paired gain ≥ 0 in both 2020–22 and 2023–26
+    halves, but not significant → forward-log only.
+  - REJECT: otherwise. A variant that wins only on 2026 Q1 is rejected (fitted to the trigger).
