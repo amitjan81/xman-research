@@ -144,3 +144,43 @@ Question: is there a rule that cuts losses in trend / crash weeks without giving
   - PROMISING: trend-week loss reduced, full-sample paired gain ≥ 0 in both 2020–22 and 2023–26
     halves, but not significant → forward-log only.
   - REJECT: otherwise. A variant that wins only on 2026 Q1 is rejected (fitted to the trigger).
+
+### Fable design review (round 1) — APPROVE WITH CHANGES; amendments applied before any variant result
+- **Reviewer disclosure:** while checking V5's firing rate, Fable saw V0 P&L split by the V5 signal
+  (signal weeks +15.0/trade vs +0.7 otherwise; 50% continuation). V5/V6 stay frozen as written; any
+  stricter threshold (V5b) is post-hoc and cannot be ADOPT.
+- **V1 corrected:** each side has its own budget = the full raw condor credit C (not "the same ₹ budget"
+  as V0: if both sides stop, the worst case is ≈ 2C). Side loss = raw side value − raw side entry credit
+  (no slippage, like V0's trigger); a side stops at loss ≥ C. The threatened side's stop is tighter than
+  V0's (no offset from the untested side's gain). Sides are evaluated independently each minute
+  (a gap through both closes both). Each closed leg = 1 order, costed as V0.
+- **V2 / labels measured from the short strike** (spot minute close ≥ ATM+300 or ≤ ATM−300); a gap fills
+  at the 09:15 bar's close. V2 has no premium backstop; it also removes the L-IC1 case (credit ≥ 200).
+- **Paired:** a variant leg that cannot be priced → that cycle falls back to the V0 trade (count reported).
+  The 9 delayed early-2020 cycles (COVID weeks) are reported alongside, never added to the paired 315.
+- **3-way week label (V0 strikes, outcome-based, attribution only):** trend = settled beyond a short
+  strike; touch-and-revert = touched a short strike, settled inside; range = never touched. Severe tier:
+  |settle − entry| ≥ 2 straddles or max excursion ≥ 600. Any earlier exit lowers trend-week loss almost
+  by construction; the decision rests on the full-sample paired difference.
+- **V8 tail put added:** buy one extra PE at (ATM − 700 − entry ATM straddle), rounded to 50, held to
+  expiry even if the condor stops; premium and costs included. **V4 moved out of the Holm family**
+  (dose-response of V3, descriptive). Scoped out: futures delta-hedging (no futures data, many
+  parameters), rolling the untested side (reversal risk, re-entry rules), straddle sizing (whipsaw, own test).
+- **V7:** "last session before expiry" from the traded calendar; if that is the entry day, exit 15:15 that day.
+  V7 cannot avoid a gap on that morning (e.g. Monday 2026-03-02).
+- **Statistics:** Holm over 7 (V1, V2, V3, V5, V6, V7, V8), **two-sided**, iid paired t + 6-week block
+  bootstrap. Power: at Holm's first step the smallest detectable gain is ≈ 0.2 × SD of the paired
+  difference (≈ 6 pts at SD 30, ≈ 16 at SD 80) vs V0's whole edge of +7.5 → PROMISING is the realistic
+  best outcome; REJECT means "not shown", not "no effect".
+- **Capital (Kite basket margin, read-only, one snapshot 2026-12-18 data, spot 25,660, lot 65):**
+  exposure margin 4.01% of notional for every variant; SPAN ≈ max loss: V0 300/700 1.45% (₹24.2k),
+  V3 300/500 0.72%, V4 300/600 1.08%, skew 1.46%, +tail put 1.44%. Totals 5.26 / 4.57 / 4.90 / 5.19 / 5.26%.
+  Per-trade margin = 4.01% × notional + (SPAN/max-loss ratio measured today) × (width − credit) × lot
+  + 4% × notional if held into expiry day (ELM) + tail premium. Capital = peak margin + max drawdown,
+  drawdown with a block-bootstrap distribution. Return shown at each variant's own capital AND at V0's
+  capital (separates margin effect from P&L effect).
+- **ADOPT tightened:** must also hold under next-minute fill and 2-pt stop-exit slippage, and keep its
+  sign with the COVID weeks included; stale-leg-at-exit counts reported per variant. ADOPT now means
+  "forward paper log", not live capital (all variants are in-sample; no combining winners without a new
+  pre-registration). dhanData (ATM ± 10 strikes) is not a valid holdout.
+- Deferred: intraday high/low worst-case bound (Kaggle OHLC).
