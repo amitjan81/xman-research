@@ -203,14 +203,36 @@ V0 reproduces ic_backtest exactly (max |diff| 0.0). Fallbacks: V4 1, V6 5, V8 7 
 
 - Robust to next-minute fill and 2-pt stop slippage (same signs); with the 9 COVID weeks the sign never flips.
   COVID weeks (V0 −407): V2 −190, V5 −201, V7 −200 are the only material improvements.
-- **L-TD1 — trend defence is paid for by touch-and-revert weeks.** Every exit rule that cuts trend-week
-  loss (V1, V2, V5, V7 save 2,000–3,100 pts) gives back as much or more in the 90 weeks that touched a
-  short strike and came back (V0 earns +3,498 there). At the moment of the move a trend week and a
-  touch-and-revert week look the same; the 2× premium stop is already the best compromise tested.
-- **L-TD2 — narrow wings don't cap losses cheaply.** 300/500 cuts the credit, tightens the stop and
-  halves range-week income; margin only falls 5.26% → 4.57% of notional (exposure margin is fixed 4%).
-- **L-TD3 — a weekly tail put held to expiry never pays.** The 2026 crash weeks settled 700–820 pts
-  down; the tail strike (≈ ATM − 1,000) expired worthless every week; cost ≈ 6 pts/week ≈ the whole edge.
-- **L-TD4 — V7 halves capital but costs more P&L than it saves:** expiry-day theta is where the edge is.
-- Signals that only win in 2026 Q1 (V1 +208, V2 +260) fail the full sample — exactly the pre-registered
+- **Pre-registered decision: all 7 Holm variants REJECT; none PROMISING** (every variant's Δ is negative
+  in both 2020–22 and 2023–26 halves). Five of seven (V2, V3, V5, V7, V8) have block-bootstrap 95% ranges
+  entirely below zero (unadjusted p 0.00–0.03); V3 and V8 survive Holm → "probably worse; two survive
+  correction". V1 is a statistical tie (Δ −1.3) with a larger drawdown (capital ₹2.38L vs ₹2.25L, 10.1% vs 12.8%).
+- **L-TD1 — trend defence is paid for in touch-and-revert AND range weeks.** Trend saved / touch lost /
+  range lost (pts): V1 +2,069 / −2,003 / −470; V2 +3,138 / −6,264 / +253; V5 +3,026 / −2,338 / −2,928
+  (the skipped signal weeks are high-credit weeks); V7 +2,591 / −2,781 / −1,607. V0's 2× stop already
+  halves trend-week loss (−6,845 vs −13,647 held). Interpretation (not tested): at the moment of the move,
+  a trend week and a touch-and-revert week look alike.
+- **L-TD2 — narrow wings don't cap losses cheaply.** 300/500 cuts credit and tightens the 2× stop;
+  range-week income −29% (5,703 → 4,027); normal-day margin 5.26% → 4.57% (exposure margin fixed ≈ 4%),
+  peak capital only −8% (₹1.87L → ₹1.73L).
+- **L-TD3 — a weekly tail put held to expiry almost never pays.** It paid once in 6 years (COVID week
+  2020-03-12, ≈ +250 — a fallback week, because the strike did not print at entry); in-the-money at expiry
+  0 of 308 priced weeks; spot reached the strike 4 times intraweek (2024-10-03, 2025-04-09, 2026-03-17,
+  2026-03-24) but reverted by expiry. Cost ≈ 6.5 pts premium + costs ≈ 7 pts/week ≈ the whole edge.
+  2026 crashes settled 695–820 down after touching −951 to −1,338 intraweek. No valid COVID test (7/9 fallbacks).
+- **L-TD4 — expiry-day decay is where the edge is.** V7 loses −22.4/trade on the 194 weeks V0 holds to
+  expiry and gains +21.1 on the 121 weeks V0 stops (≈ 3 pts of the 22 is extra exit cost, estimated).
+  Peak margin −42% (₹1.87L → ₹1.09L), but return 4.5% on own capital (3.0% at V0 capital) vs 12.8%.
+- Signals that only win in 2026 Q1 (V1 +208, V2 +260) fail the full sample — the pre-registered
   "fitted to the trigger" case.
+- **Return range (V0):** 12.8% a year on peak margin + max drawdown; 9.9% with a 95th-percentile
+  bootstrapped drawdown (₹1.04L).
+- Caveats: SPAN is modelled as ratio × (width − credit), so it falls in volatile weeks when real SPAN
+  rises — peak capital is understated for every variant about equally (ranking unaffected). Intraday
+  high/low fill bound deferred (2-pt slippage moved V7 Δ by only +0.5). trend_signal counts the Muhurat
+  candle as a session (negligible).
+- **Fable result review (round 2): SIGN OFF WITH CHANGES** — no re-run, no sign-changing bug; wording
+  fixes above applied. Follow-ups worth a separate pre-registration: (1) volatility-scaled short strikes /
+  minimum credit (targets the touch-and-revert cost that sank every exit rule); (2) a true out-of-sample
+  check of V0 on Apr–Dec 2026 (needs a full chain; dhanData cannot price it); (3) low prior: sell the tail
+  put when the condor stops instead of holding it.
