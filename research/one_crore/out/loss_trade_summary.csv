@@ -1,0 +1,17 @@
+,S8,S11u
+trades,775.0,1834.0
+open,30.0,30.0
+win_rate,0.5729,0.51418
+avg_win,0.21612,0.18131
+avg_loss,-0.09528,-0.1039
+med_ret,0.02409,0.00341
+hold_win,124.0,61.0
+hold_loss,62.0,23.0
+gross_win,309.74802,527.93757
+gross_loss,-104.8104,-251.88674
+worst5pct_share_of_loss,0.3166,0.32497
+best5pct_share_of_profit,0.3384,0.36831
+best5pct_over_net,0.51147,0.70439
+worst_ret,-0.90793,-0.88422
+best_ret,1.88523,2.53916
+loss_share_explained_by_hunting_ground,0.43215,0.34903

@@ -1,0 +1,7 @@
+trial,group,trades,sale_months,stock_after60,alternative60,mean_gap_by_month,t_by_month,share_exits_that_saved
+S8,all filter exits against cash,508,17,0.01518,0.01714,-0.00177,-0.08841,0.48425
+S8,all other exits against the book,263,40,0.04194,0.04315,0.00348,0.25883,0.51331
+S8,losing filter exits against cash,232,17,0.00216,0.01711,-0.0129,-0.54557,0.53448
+S8,losing other exits against the book,97,34,0.04997,0.03115,0.01497,0.91916,0.4433
+S11u,all other exits against the book,1799,188,0.0659,0.05282,0.01204,1.87699,0.52974
+S11u,losing other exits against the book,875,186,0.05392,0.051,-0.00106,-0.13624,0.54057
