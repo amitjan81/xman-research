@@ -59,7 +59,6 @@ def main():
         except Exception as e:  # noqa: BLE001
             print("yahoo", s, "FAILED", repr(e)[:150], flush=True)
     days = [dt.date(2012, 1, 1) + dt.timedelta(i) for i in range((dt.date(2026, 12, 24) - dt.date(2012, 1, 1)).days + 1)]
-    days = [d for d in days if d.weekday() < 5]
     with ThreadPoolExecutor(3) as ex:
         res = list(ex.map(index_day, days))
     print("index files", pd.Series(res).value_counts().to_dict())

@@ -22,7 +22,7 @@ independent senior quant reviewer (Fable) signs off the design before results an
 ## Rules
 - **No survivorship:** universes are built from what traded on that day (bhavcopy), never today's lists.
 - **No look-ahead:** signals from data up to day t trade at day t+1 open or later.
-- **Periods:** build 2010–2018, check 2019–2022, final check 2023-01 → 2026-12. The final period is run ONCE
+- **Periods:** build 2011–2018 (2010 is warm-up), check 2019–2022, final check 2023-01 → 2026-12. The final period is run ONCE
   per frozen strategy. It is not pristine: published factors and earlier studies have seen part of it.
 - **Few parameters:** textbook values fixed in advance, neighbours shown for sensitivity. No searching for the best cell.
 - **Every trial is logged,** including failures, and the count is used to deflate Sharpe.

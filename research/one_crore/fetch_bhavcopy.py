@@ -60,7 +60,7 @@ def main():
     a = dt.date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else dt.date(2010, 1, 1)
     b = dt.date.fromisoformat(sys.argv[2]) if len(sys.argv) > 2 else dt.date(2026, 12, 24)
     days = [a + dt.timedelta(i) for i in range((b - a).days + 1)]
-    jobs = [(k, d) for d in reversed(days) if d.weekday() < 5 for k in ("cm", "fo")]
+    jobs = [(k, d) for d in reversed(days) for k in ("cm", "fo")]  # weekends too: Budget and Muhurat sessions
     tally = {}
     with ThreadPoolExecutor(3) as ex:
         for i, r in enumerate(ex.map(get, jobs), 1):
