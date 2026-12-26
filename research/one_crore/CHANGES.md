@@ -46,3 +46,7 @@
   (uncapped shown as n_nocap); cash buy-outs pay the documented offer price (within 2% of the last price in every case), half price kept as n_half; swap terms for
   9 more companies that disappeared after 2022, taken from a names-only list; extra 0.2% cash fee removed (regular plan NAV is already net); twin kill tests; S13 industry
   test only when profit is positive; ranks among passers only; drawdown bootstrap; S4 deflation counting in-house option trials; S1 hurdle flag.
+- 2026-12-26 | after the final run | data | [PM] Errors found by the independent checker, NOT rerun (results stay as frozen): five splits missing from the feed (CAPLIPOINT 2016-10-19 1:5, BHAGERIA
+  2016-10-26 1:2, KPRMILL 2016-11-29 1:2, KNRCON 2016-12-13 1:5, DAAWAT 2017-02-07 1:10): zero effect on S8 and S11u, other trials not tested. Three merger ratios fail price parity
+  (JSLHISAR, TV18BRDCST, ISMTLTD): refused by the engine and held by neither. S8 skipped its January 2011 entry because prices start in 2010: with it, about 14.5% a year, not 15.4%.
+  S8's month-end filter date is the best of 20 possible reading days: plan on about 13% a year. The gilt ETF now trades about Rs 4 crore a day; "Rs 5-6 lakh" was the median to 2022.
