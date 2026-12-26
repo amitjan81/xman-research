@@ -36,3 +36,17 @@ Business quality (profit growth, debt, cash flow, pledging) needs figures as kno
 - **Pass = all of:** (a) Sharpe above S11u\*; (b) worst fall no deeper; (c) 97.5th percentile or better on Sharpe (the main evidence); (d) higher return than its own reverse (worst 30) in 2021-23 and in 2024-26;
   (e) (a) at doubled slippage; (f) (a) at the median of 20 monthly reading days. If both pass, V1 is offered.
 - **Power:** if a version shares more than 20 of 30 names with S11u\* on average, say the test is weak. Six seen years cannot show that the tilt works out of sample; a pass earns paper trading, not capital.
+
+## Result (2026-12-26): neither version passes. Pending Fable's result review
+| 2021-26, before tax | S11u* now | V1 combined | V2 steps only | Jumpiest on V1 | Jumpiest on M1 | Random picks, median (95% range) |
+|---|---|---|---|---|---|---|
+| Return a year | 23.8 | 25.6 | 22.1 | 23.6 | 24.1 | 21.2 (16.1 to 26.7) |
+| Sharpe | 0.96 | 1.03 | 0.80 | 0.86 | 0.93 | 0.81 (0.58 to 1.04) |
+| Worst fall | -26.0 | -27.2 | -31.0 | -27.2 | -26.9 | -27.7 |
+| After tax | 19.5 | 20.9 | 18.0 | 18.8 | 19.2 | |
+| Since October 2024 | 8.6 | 6.6 | -0.4 | 8.7 | 13.0 | |
+| Closed trades losing over 30% | 4 | 2 | 5 | 10 | 10 | |
+- **V1** passes (a), (e), (f) and fails (b) worst fall, (c) 96.6th percentile against 97.5, and (d): level with the jumpy names in 2021-23.
+- **V2** passes only (f). It is an ordinary random pick (45th percentile).
+- **Learning:** steady climbers led in 2021 (+67%, +84%) and lagged in 2022, 2025 and 2026, when the jumpy names did better. The gain is mostly one year. Steady names did avoid large single losses (2 against 10), too few to prove.
+- Names shared with S11u*: 13 to 15 of 30, so the test had room to show a difference.
