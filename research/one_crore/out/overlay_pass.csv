@@ -1,0 +1,7 @@
+overlay,a,b,c,d_median_pct,d,e,books_passing_abce,median_martin_gain,PASS
+O1,0,0,0,38.3,False,0,0,-1.0404,comparator
+O3,2,0,0,45.0,False,0,0,-0.7824,False
+O4,1,0,0,46.2,False,0,0,-0.2486,False
+O6,0,0,0,3.8,False,0,0,-0.7017,False
+O7,0,2,0,44.2,False,0,0,-0.1978,False
+O8,2,2,1,70.2,False,1,1,-0.1205,False

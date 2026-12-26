@@ -1,0 +1,17 @@
+book,sign,level_from,level,peaks_with_sign,episodes,start_before_peak,start_during_fall,start_after_low,false_alarms,days_on_share,days_on_share_quiet,days_on_share_before_peaks
+market,breadth,worst of the 20 sessions before the peak,0.701,3,4,0,3,0,1,0.6051,0.0702,0.4286
+market,breadth,after the first 5 points,0.632,3,2,0,2,0,0,0.5256,0.0548,0.1587
+market,breadth_change_20d,worst of the 20 sessions before the peak,-0.046,3,18,2,5,6,5,0.3443,0.1864,0.1508
+market,breadth_change_20d,after the first 5 points,-0.055,3,20,2,6,6,6,0.3086,0.136,0.1111
+S8u,own_vol_20d,worst of the 20 sessions before the peak,0.1697,3,11,1,4,2,4,0.3282,0.1952,0.2302
+S8u,own_vol_20d,after the first 5 points,0.1479,4,9,1,4,2,2,0.4818,0.3421,0.3492
+S8u,holdings_below_50d,worst of the 20 sessions before the peak,0.5167,3,13,2,3,3,5,0.3248,0.0987,0.127
+S8u,holdings_below_50d,after the first 5 points,0.6333,2,10,1,4,2,3,0.2271,0.0439,0.0714
+S9u,own_vol_20d,worst of the 20 sessions before the peak,0.2259,3,13,1,6,4,2,0.341,0.2303,0.2063
+S9u,own_vol_20d,after the first 5 points,0.1922,4,13,1,4,3,5,0.4872,0.4101,0.2857
+S9u,holdings_below_50d,worst of the 20 sessions before the peak,0.5822,3,17,2,4,4,7,0.2695,0.0417,0.1508
+S9u,holdings_below_50d,after the first 5 points,0.6506,2,14,1,6,4,3,0.2015,0.0154,0.0714
+S11u,own_vol_20d,worst of the 20 sessions before the peak,0.148,3,14,1,6,2,5,0.3861,0.2215,0.2143
+S11u,own_vol_20d,after the first 5 points,0.1627,2,14,0,7,2,5,0.3127,0.1754,0.0556
+S11u,holdings_below_50d,worst of the 20 sessions before the peak,0.2833,3,13,1,5,3,4,0.2385,0.0417,0.119
+S11u,holdings_below_50d,after the first 5 points,0.3083,3,14,1,6,3,4,0.2062,0.0263,0.0873

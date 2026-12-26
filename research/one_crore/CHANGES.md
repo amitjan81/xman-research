@@ -67,3 +67,9 @@
 - 2026-12-26 | overlay.py | clarification [D] | Placebo: 1,000 different shifts of 63 to 1,421 sessions, full engine, no approximation. For O7 the random names come from those held and not already stopped; they return at their tranche's next rebalance.
 - 2026-12-26 | overlay.py | clarification [D] | Tax: FIFO lots as in risk.py, start holdings bought on 2020-12-31, tax leaves the book on 31 March, dividends at 31.2%, losses carried 8 years. Shown with the last year accrued and also with everything sold on the last day.
 - 2026-12-26 | capped.sh | ops | [PM] The first overlay.py run (40 workers, no memory cap) exhausted the box at about 17:10 UTC and was killed before any overlay result was written. Heavy runs now go through capped.sh.
+- 2026-12-26 | overlay.py | bug [D] | Memory: the tax step imported risk.py, which loads the whole price panel (1.8-2.1 GB private) in every worker. The tax class is now copied; an ordinary worker needs about 10 MB of its own.
+  10 workers, finished pieces kept on disk, always run through capped.sh. No rule or number depends on this.
+- 2026-12-26 | overlay.py | bug [D] | Two faults in the checks, none in the tests: the first early-warning table compounded returns without the 1 (book columns were empty), and the look-ahead test asked for bit-equal O4 paths, where
+  a different column count changes the last digit (largest gap 2e-14). It now reports the gap and flags anything above 1e-9.
+- 2026-12-26 | overlay.py | clarification [D] | Early-warning description: a sign's level is the median over the six falls of its worst reading in the 20 sessions before the peak, and again of its reading when the broad index is
+  first 5% down. Both levels use hindsight, which flatters the signs. Readings within 20 sessions of each other count as one alarm. A round trip is a "whipsaw" if the full book stood higher at the buy-back than at the sale.
