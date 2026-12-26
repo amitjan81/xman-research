@@ -25,3 +25,20 @@
 - 2026-12-26 | run_equity.py | clarification [A] | S2b: a change in any sleeve resets every held sleeve to 20%. S1: the 5-point test covers the cash weight too.
 - 2026-12-26 | run_equity.py | clarification [A] | Baselines: B_ERC = NIFTY/gold/gilt by inverse 252-day volatility, fully invested, reset each March, gilt from its 12th month-end. B_5ETF: an ETF joins at its 10th month-end, as in S2b; no premium rule.
 - 2026-12-26 | engine.py | data | [PM] Added PEL -> PIRAMALFIN 1:1 (2025) to the merger table before the final run, from public scheme terms; no strategy result looked at.
+- 2026-12-26 | derivs_engine.py, run_derivatives.py | new [B] | Futures, option and stock-leg engine and the trials S3 S4 S5 S7 S10 S13 S14 S15 with their baselines. Kill tests: kills_derivatives.py -> out/kills_derivatives.csv.
+- 2026-12-26 | derivs_engine.py | bug [B] | Fixed after first dev results were seen, none for a better number: S3 could not see December 2009 and started a month late; F&O rows with contracts but no
+  open/high/low carry a stale close and are no longer tradable; S7 age now counts the two 2010 sessions off the shared calendar, so the book starts invested on 2011-01-03 like S6 (this LOWERED S7);
+  share-swap mergers and early symbol renames use the same public terms as the equity engine; a merged holding waits at its last price if the successor is not yet listed (removed a dependence on later data).
+- 2026-12-26 | derivs_engine.py | data [B] | Extraordinary dividends: NSE adjusted the futures contract, so the drop is not a loss. Applied when the dividend is at least about 10% of price to 2018-08, 5% to 2022-06, 2% after,
+  AND the futures price really fell by it (42 cases to 2022). Thresholds were inferred from prices, not from circulars. Ordinary dividends are left alone, as briefed.
+- 2026-12-26 | derivs_engine.py | data [B] | fut.parquet has no turnover or lot size: futures turnover = contracts x lot x settlement, lot = greatest common divisor of open interest over the contract's last 21 sessions.
+- 2026-12-26 | derivs_engine.py | clarification [B] | Sessions = common.calendar(). On the 2 missing F&O days nothing trades, marks are carried and orders wait. Contracts are keyed by expiry month (February 2014 changed its date).
+  A lot is sized on last night's equity when it is opened or rolled. A stock with no next contract is closed at the roll; a contract withdrawn early settles at its last mark.
+- 2026-12-26 | run_derivatives.py | clarification [B] | S3: size from the last weekly close, also at a month-end entry; nearest lot; resized only when the target is a full lot away. B_NIFTYconst and B_DELTA: fractional lots, reset monthly,
+  at the average exposure of the whole run (hindsight, baseline only). S4: put chain on calendar-day time to expiry; margin = maximum loss + 2% of short notional. S5: 6 lots; the window that began in December 2010 is skipped.
+- 2026-12-26 | run_derivatives.py | clarification [B] | S7 rolls one session before expiry (E4's own text) while all others roll two before (n_roll2 shows the difference); hedge resized at each month-end while TF is off.
+  S10: 12 and 6 month returns end 21 sessions ago and start 273 and 147 ago; first book June 2011 (needs 13 months). S13-S15: beta shrunk 0.6b+0.4 for ranking and hedge, needs 240 of 252 days.
+- 2026-12-26 | run_derivatives.py | clarification [B] | S14: beta is the shrunk one as of t-1; both the 60-day sd and the 60-day median exclude day t; no second trade in a name already held; exit at the close 20 sessions after entry.
+  S15: the book's 126-day volatility is that of its own realised daily excess return. B_S10mid: beta to NIFTY MIDCAP 50 (MIDCAP SELECT has too little history), lot 17.1%, 2 bps.
+- 2026-12-26 | verify_derivatives.py | data [B] | Check (e) could not be done as asked: the minute files hold only the front weekly expiry, so the monthly chain is absent on all 36 S4 entry days. Replaced by exits (monthly is then the front
+  expiry) and by strike choice on the front weekly chain.
