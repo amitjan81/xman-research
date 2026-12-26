@@ -19,6 +19,9 @@ D = pathlib.Path("/home/qa/runtime/data/backtest/datasets")
 RAW, REF = D / "nse_bhavcopy", D / "nse_reference"
 OUT = REF / "panel"
 SERIES = {"EQ", "BE", "BZ"}
+# splits missing from the feed whose ISIN did not change in the files; each checked against the overnight price ratio
+MANUAL = [("KRBL", "2010-02-10", 0.1), ("STRTECH", "2010-03-09", 0.2), ("ENGINERSIN", "2010-05-06", 1 / 6), ("TATATEA", "2010-06-30", 0.1),
+          ("ICIL", "2016-11-11", 0.2), ("KARURVYSYA", "2016-11-17", 0.2), ("ALANKIT", "2016-12-15", 0.5), ("JSWSTEEL", "2017-01-04", 0.1)]
 
 
 def read(f):
@@ -74,7 +77,7 @@ def parse_action(subject, face):
     s = " ".join(str(subject).lower().replace("rs.", "rs ").replace("re.", "re ").replace("/-", " ").split())
     f, div, rights, kinds = 1.0, 0.0, None, []
     m = re.search(rf"bonus\D*?{NUM}\s*:\s*{NUM}", s)
-    if m and not re.search("debenture|preference|ncrps|ncd", s):
+    if m and not re.search(r"\bdeb|preference|ncrps|ncd", s):
         a, b = float(m[1]), float(m[2])
         f *= b / (a + b)
         kinds.append("bonus")
@@ -115,7 +118,9 @@ def actions(eq):
     sym_id = eq.groupby("symbol").id.agg(lambda x: x.iloc[-1]).to_dict()
     known = set(eq.id)
     ca["id"] = [i[:9] if isinstance(i, str) and i[:9] in known else sym_id.get(s) for i, s in zip(ca["isin"], ca.symbol)]
-    ca = ca.dropna(subset=["id"]).drop_duplicates(["id", "ex_date", "f", "div", "kind"])
+    ca = ca.dropna(subset=["id"])
+    ca["id"] = ca["id"].astype(str)
+    ca = ca.drop_duplicates(["id", "ex_date", "f", "div", "kind"])
     return ca
 
 
@@ -132,12 +137,16 @@ def main():
     # identity: first 9 ISIN characters; files without an ISIN borrow the symbol's nearest later one
     isin = eq["isin"].where(eq["isin"].astype(str).str.match(r"^IN[E9F0-9]"))
     eq["isin"] = isin.groupby(eq.symbol).bfill().groupby(eq.symbol).ffill()
-    eq["id"] = eq["isin"].str[:9].fillna("SYM_" + eq.symbol)
+    # funds share their first 9 characters across schemes, so they keep the full ISIN
+    i = eq["isin"].astype(object)
+    eq["id"] = i.str[:9].where(~i.astype(str).str.startswith("INF"), i).fillna("SYM_" + eq.symbol).astype(str)
     eq = eq.sort_values(["id", "date", "value"]).drop_duplicates(["id", "date"], keep="last").reset_index(drop=True)
     ca = actions(eq)
     # snap ex-dates to the stock's next traded session, then combine same-day actions
     d = eq[["id", "date", "o", "c", "isin"]].copy()
     d["prev"], d["prev_date"] = d.groupby("id").c.shift(1), d.groupby("id").date.shift(1)
+    ca["ex_date"], d["date"] = ca.ex_date.astype("datetime64[ns]"), d.date.astype("datetime64[ns]")
+    d["id"], ca["id"] = d["id"].astype(object), ca["id"].astype(object)
     ca = pd.merge_asof(ca.sort_values("ex_date"), d.rename(columns={"date": "xd"}).sort_values("xd"), left_on="ex_date", right_on="xd", by="id",
                        direction="forward", tolerance=pd.Timedelta(days=30), suffixes=("", "_eq")).dropna(subset=["xd", "prev"])
     r = ca.rights.notna()
@@ -158,7 +167,12 @@ def main():
     u = u[u.x.isna()]
     g = pd.concat([g, pd.DataFrame({"id": u.id, "xd": u.date, "f": u.f, "div": 0.0, "kind": "split(isin)", "subject": "ISIN change", "prev": u.prev,
                                     "o": u.o, "c": u.c})], ignore_index=True)
-    fake = g.kind.str.contains("bonus|split") & (g.f < 0.9) & ((g.o / g.prev - 1).abs() < 0.12) & (g["div"] < 0.05 * g.prev)
+    m = pd.DataFrame(MANUAL, columns=["symbol", "date", "f"]).assign(date=lambda x: pd.to_datetime(x.date))
+    m = m.merge(eq[["symbol", "date", "id"]], on=["symbol", "date"]).merge(d[["id", "date", "o", "c", "prev"]], on=["id", "date"])
+    old = g.merge(m[["id", "date"]].rename(columns={"date": "xd"}), on=["id", "xd"], how="left", indicator=True)._merge.eq("both").to_numpy()
+    g = pd.concat([g[~old], pd.DataFrame({"id": m.id, "xd": m.date, "f": m.f, "div": 0.0, "kind": "split(manual)", "subject": "manual", "prev": m.prev,
+                                          "o": m.o, "c": m.c})], ignore_index=True)
+    fake = g.kind.str.contains("bonus|split") & (g.f < 0.7) & ((g.o / g.prev - 1).abs() < 0.12) & (g["div"] < 0.05 * g.prev)
     g.loc[fake, "kind"] += "+NOTSEEN"                                         # feed entry the price does not show
     g.loc[fake, "f"] = 1.0
     dm = g.kind.str.contains("demerger") & (g.o < 0.98 * g.prev * g.f)      # spun-off value: neutral overnight
