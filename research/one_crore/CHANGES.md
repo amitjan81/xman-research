@@ -50,3 +50,20 @@
   2016-10-26 1:2, KPRMILL 2016-11-29 1:2, KNRCON 2016-12-13 1:5, DAAWAT 2017-02-07 1:10): zero effect on S8 and S11u, other trials not tested. Three merger ratios fail price parity
   (JSLHISAR, TV18BRDCST, ISMTLTD): refused by the engine and held by neither. S8 skipped its January 2011 entry because prices start in 2010: with it, about 14.5% a year, not 15.4%.
   S8's month-end filter date is the best of 20 possible reading days: plan on about 13% a year. The gilt ETF now trades about Rs 4 crore a day; "Rs 5-6 lakh" was the median to 2022.
+- 2026-12-26 | overlay.py | new [D] | Drawdown study (DRAWDOWN.md v3). Readings below were fixed before any overlay result was seen; no rule was changed.
+- 2026-12-26 | overlay.py | clarification [D] | "Actual holdings = exposure x shadow holdings": the actual book copies the shadow's own fills, scaled by k = exposure x actual equity / shadow equity, then applies its own 1% cap, locks,
+  lapsing buys, cash limit and costs to the net trades. So O0 is the frozen book at any size, including its cap (S11u is about 90% invested). k is set anew when the overlay changes, when the book itself
+  rebalances (any tranche) and, for the static match, at each month-end; between those days exposure drifts with prices. Regression is exact at the frozen book's own size (Rs 3.8-5.2 crore at the end of 2020);
+  at Rs 1 crore the flat Rs 15.34 fee per sale costs 0.03-0.12% in six years.
+- 2026-12-26 | overlay.py | clarification [D] | Overlay states run from the start of the data, so the state on 2020-12-31 is already warmed up; O4 and O8 read the shadow's returns since 2011. Start holdings cost nothing to acquire.
+- 2026-12-26 | overlay.py | clarification [D] | Weekly check on weekday d = the last session on or before each calendar d (holiday: previous session's close, trade at the next session). Monthly check = month-end and the 19 sessions before it,
+  so the frozen S8 date is one of the 20; December 2026 has 4 sessions left after the 24th (28-31).
+- 2026-12-26 | overlay.py | clarification [D] | O3 breadth: share of ranks 1-500 (eligible names, split-adjusted close, 200 closes needed) above their own average. O4: sample deviation x sqrt(252); moves when the new target is 10 points or more from the
+  one in force. O6: 60 closes including today; after a restore the high counts the restore day's close and later ones. O8: at -5% the old peak stays; only the 126-session restore resets it.
+- 2026-12-26 | overlay.py | clarification [D] | O7: split-adjusted closes; the spell is that of the actual book (first close after a fill, per tranche), starting for the 2020-12-31 holdings at their real entry date. A name that returns starts a new spell.
+  A stop on the tranche's own rebalance day waits for the next one. A name already on its way out is not stopped again.
+- 2026-12-26 | overlay.py | clarification [D] | Average exposure = 1 - cash/equity, daily mean. The static multiplier is solved so that its realised average equals the overlay's. Median check day = middle Martin ratio (lower middle for the 20 days of O1),
+  chosen per book; every criterion is read on that one run. A book passes on (a) (b) (c) (e) together; an overlay needs 2 such books and (d). (e) = 5 of 6 removals. Leave-one-out years are scaled by sessions kept.
+- 2026-12-26 | overlay.py | clarification [D] | Placebo: 1,000 different shifts of 63 to 1,421 sessions, full engine, no approximation. For O7 the random names come from those held and not already stopped; they return at their tranche's next rebalance.
+- 2026-12-26 | overlay.py | clarification [D] | Tax: FIFO lots as in risk.py, start holdings bought on 2020-12-31, tax leaves the book on 31 March, dividends at 31.2%, losses carried 8 years. Shown with the last year accrued and also with everything sold on the last day.
+- 2026-12-26 | capped.sh | ops | [PM] The first overlay.py run (40 workers, no memory cap) exhausted the box at about 17:10 UTC and was killed before any overlay result was written. Heavy runs now go through capped.sh.

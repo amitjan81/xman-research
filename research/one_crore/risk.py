@@ -111,13 +111,13 @@ def bucket(sym, etf, days):
     return "st_slab"                                             # gilt ETF: always slab
 
 
-def lots(t):
+def lots(t, d=None, tr=None):
     """FIFO lots for a cash sleeve -> daily bucket gains as a share of the previous day's sleeve equity, open lots, reconciliation gap.
     Slippage and fees are in the cost; STT is not deductible from capital gains."""
-    d = raw(t)
+    d = raw(t) if d is None else d
     E = C.CAPITAL * (1 + d.ret).cumprod()
     Ep = E.shift(1).fillna(C.CAPITAL)
-    tr = pd.read_parquet(C.OUT / f"trades_final_{t}.parquet")
+    tr = pd.read_parquet(C.OUT / f"trades_final_{t}.parquet") if tr is None else tr
     etf = t in ("S1", "S2a", "S2b")
     stt = 0.0 if etf else 0.001
     book, out, moved, pure = collections.defaultdict(collections.deque), [], None, 0.0
@@ -256,7 +256,7 @@ class Taxman:
 FY = DAYS.year + (DAYS.month >= 4)                              # financial year ending in March of FY
 
 
-def run_book(w, k=1.0, fixed=False, tax="none", exc=None, start=C.CAPITAL, arb_long=0.0, cost=0.0):
+def run_book(w, k=1.0, fixed=False, tax="none", exc=None, start=C.CAPITAL, arb_long=0.0, begin=None, marks=None):
     """Daily book. fixed=False: constant weights, cash + k x excess. fixed=True: sleeves drift, reset each April.
     tax: none | liquid | arb. Tax falls on 31 March from the book. Returns NAV, NAV net of tax accrued in an unfinished year at the marks,
     and the end value if everything were sold on the last day."""
@@ -268,10 +268,11 @@ def run_book(w, k=1.0, fixed=False, tax="none", exc=None, start=C.CAPITAL, arb_l
     G = np.stack([G[t] for t in names])                         # sleeve x day x bucket
     V, man, y = wv * start, Taxman(), np.zeros(len(B) + 1)
     nav, accrued = np.empty(len(c)), np.zeros(len(c))
-    marks = {np.flatnonzero(DAYS <= pd.Timestamp("2022-12-31"))[-1], len(c) - 1}
+    marks = {np.flatnonzero(DAYS <= pd.Timestamp(x))[-1] for x in (marks or ("2022-12-31",))} | {len(c) - 1}
+    i0 = 0 if begin is None else int(DAYS.searchsorted(pd.Timestamp(begin)))
     arb = None if tax == "liquid" else arb_long
     as_dict = lambda v: dict(zip(B + ["int"], v))
-    for i in range(len(c)):
+    for i in range(i0, len(c)):
         T = V.sum()
         if not fixed:
             V = wv * T
@@ -289,7 +290,7 @@ def run_book(w, k=1.0, fixed=False, tax="none", exc=None, start=C.CAPITAL, arb_l
                 y[:] = 0
             V = wv * T if fixed else V * T / V.sum()
         nav[i] = V.sum()
-    nav = pd.Series(nav, DAYS)
+    nav, accrued = pd.Series(nav[i0:], DAYS[i0:]), accrued[i0:]
     sold = np.nan
     if tax != "none":
         un = k * sum(V[j] * GAINS[t][1] for j, t in enumerate(names))
@@ -595,11 +596,12 @@ def one(name):
 
     # forward: today's cash rate plus the past excess, whole, less a third, halved, none
     a = rows[-1]
-    drag = 1 - a["after_tax"] / a["cagr"]                      # share of the return lost to tax in the backtest
+    cash_net = growth(run_book(pd.Series({"CASH": 1.0}), tax="liquid")[1])["2011-2026"]
+    edge_net = a["after_tax"] - cash_net                       # after-tax edge over a liquid fund in the backtest
     for lab, cut in (("as tested", 0.0), ("edge less a third", 1 / 3), ("edge halved", 0.5), ("no edge", 1.0)):
         q = al.ranges(r - CASH + (now - a["cash"]) / 252 - cut * (r - CASH).mean(), 1.0)
         pre_tax = now + (1 - cut) * a["excess"]
-        fw.append({"book": name, "case": lab, "before_tax": pre_tax, "after_tax_approx": pre_tax * (1 - drag),
+        fw.append({"book": name, "case": lab, "before_tax": pre_tax, "after_tax_approx": now * (1 - SLAB) + (1 - cut) * edge_net,
                    **{x: q[x] for x in ("cagr_p5", "cagr_p50", "cagr_p95", "dd_p90", "p_dd_over_15", "p_cagr_over_15")}})
     return {"ret": r, "rows": rows, "boots": boots, "stress": d, "fwd": fw}
 
