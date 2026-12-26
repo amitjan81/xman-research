@@ -21,19 +21,7 @@ RENAMED = {"ABSHEKINDS": "TRIDENT", "ANGAUTO": "ANGIND", "ANSALINFRA": "ANSALAPI
 # Used only if the price parity is within 30%, which catches a wrong ratio or symbol; otherwise the frozen "half the last price" rule
 # applies. A successor that lists later: the holding stays at its last price until then. Entries after 2022 were added from the public
 # scheme terms without looking at any price. Cash buy-outs (delisting offers) are not mergers and keep the half-price rule.
-MERGED = [("SATYAMCOMP", "TECHM", 2 / 17), ("STER", "SSLT", 3 / 5), ("RANBAXY", "SUNPHARMA", 0.8), ("INGVYSYABK", "KOTAKBANK", 0.725),
-          ("CMC", "TCS", 79 / 100), ("CAIRN", "VEDL", 1.0, 40.0), ("ABIRLANUVO", "GRASIM", 1.5), ("BHARATFIN", "INDUSINDBK", 0.639),
-          ("GRUH", "BANDHANBNK", 0.568), ("CAPF", "IDFCFIRSTB", 13.9), ("MONSANTO", "BAYERCROP", 2 / 3), ("MINDTREE", "LTIM", 0.73),
-          ("GSKCONS", "HINDUNILVR", 4.39), ("SBBJ", "SBIN", 2.8), ("SBT", "SBIN", 2.2), ("DENABANK", "BANKBARODA", 0.11),
-          ("VIJAYABANK", "BANKBARODA", 0.402), ("CORPBANK", "UNIONBANK", 0.33), ("ANDHRABANK", "UNIONBANK", 0.325), ("ALBK", "INDIANB", 0.115),
-          ("SYNDIBANK", "CANBK", 0.158), ("ORIENTBANK", "PNB", 1.15), ("SHASUNPHAR", "STAR", 5 / 16), ("WYETH", "PFIZER", 0.7),
-          ("JSWISPAT", "JSWSTEEL", 1 / 72), ("TATASTLBSL", "TATASTEEL", 1 / 15), ("SHRIRAMCIT", "SHRIRAMFIN", 1.55), ("ADVANTA", "UPL", 1.0, 30.0),
-          ("KALINDEE", "TEXRAIL", 1.0), ("GEOMETRIC", "HCLTECH", 10 / 43, 68.0), ("INDIABULLS", "IBULHSGFIN", 1.0), ("DALMIABHA", "DALBHARAT", 2.0),
-          ("DISHMAN", "DCAL", 1.0), ("GUJRATGAS", "GUJGASLTD", 1.0),
-          # after the holdout date, untested here by design
-          ("HDFC", "HDFCBANK", 1.68), ("IDFC", "IDFCFIRSTB", 1.55), ("EQUITAS", "EQUITASBNK", 2.31), ("INOXLEISUR", "PVRINOX", 0.3),
-          ("UJJIVAN", "UJJIVANSFB", 11.6), ("TATASTLLP", "TATASTEEL", 6.7), ("TINPLATE", "TATASTEEL", 3.3), ("TATAMETALI", "TATASTEEL", 7.9),
-          ("TATACOFFEE", "TATACONSUM", 0.3), ("ISEC", "ICICIBANK", 0.67), ("TV18BRDCST", "NETWORK18", 1.72), ("JSWISPL", "JSWSTEEL", 1 / 22), ("PEL", "PIRAMALFIN", 1.0)]
+from terms import CASH_EXIT, MERGED  # noqa: E402
 
 VANISH = 20                                              # sessions without a trade
 
@@ -131,6 +119,7 @@ class Market:
         self.me = month_ends(self.days)
         self.cost = lambda v, buy, rk, slip, stt: C.stock_cost(v, buy, rk, slip, 1, stt)
         self.merge = self._merges()
+        self.cash_exit = {self.ever[k]: v for k, v in CASH_EXIT.items() if k in self.ever}
 
     def _merges(self):
         """old column -> (new column, ratio, rupees), after the parity check."""
@@ -229,7 +218,7 @@ class State:
         self.sell[k][idx] = self.qty[k][idx]
 
 
-def simulate(m, decide, cr, i0, K=1, delay=1, slip=1.0, div=True, scrap=0.5, cap=0.01, stt=None):
+def simulate(m, decide, cr, i0, K=1, delay=1, slip=1.0, div=True, scrap=0.5, cap=0.01, stt=None, exits=True):
     """-> daily frame (ret, exposure, turnover, div), trades frame. decide(i, state) places orders for the next session (delay=1) or for
     the same close (delay=0). cap = largest order as a share of the 126-day median traded value (None = no cap). scrap = share of the last price recovered on a vanished name."""
     s, T, trades = State(m, K), len(m.days), []
@@ -314,9 +303,10 @@ def simulate(m, decide, cr, i0, K=1, delay=1, slip=1.0, div=True, scrap=0.5, cap
                     log(i, k, np.array([j]), "convert_out", np.array([q]), np.array([p]), 0.0)
                     log(i, k, np.array([b]), "convert_in", np.array([q * r]), np.array([m.c[i, b]]), 0.0)
                 else:
-                    p = p * scrap
+                    paid = exits and j in m.cash_exit
+                    p = (m.cash_exit[j] or p) if paid else p * scrap
                     s.cash += q * p
-                    s.vanished.append((m.days[i], m.sym[j], q * m.c[i, j] / E[i - 1], "written down"))
+                    s.vanished.append((m.days[i], m.sym[j], q * m.c[i, j] / E[i - 1], f"cash exit at {p / m.c[i, j]:.2f} of last price" if paid else "written down"))
                     log(i, k, np.array([j]), "vanished", np.array([q]), np.array([p]), 0.0)
                 s.qty[k, j] = s.sell[k, j] = s.buy[k, j] = 0
         tv = fill(i, m.px) if delay else 0.0

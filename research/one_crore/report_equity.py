@@ -51,27 +51,33 @@ def modes():
 
 
 def kills():
+    """-> rows (trial, killed, reason). Twins use their sibling's test against the unfiltered comparator (pre-final ruling 5b)."""
     s = lambda t, m="base", p=KILL: C.metrics(nav(t, m), p)
-    say = lambda n, bad, txt: print(f"{n:5s} {'TRIGGERED' if bad else 'clear':9s} {txt}")
+    out = []
+
+    def say(n, bad, txt):
+        out.append((n, bool(bad), txt))
+        print(f"{n:5s} {'TRIGGERED' if bad else 'clear':9s} {txt}")
     print(f"\nkill tests on {KILL}")
-    whole = C.metrics(nav("S1"), "all")
     a = s("S1")
-    say("S1", whole["maxdd"] < -0.20 or a["excess"] < 0, f"drawdown {whole['maxdd']:.1%} all years (limit 20%), excess {a['excess']:.1%}")
+    dd = C.metrics(nav("S1"), "all")["maxdd"]
+    say("S1", dd < -0.20 or a["excess"] < 0, f"drawdown {dd:.1%} all years (limit 20%), excess {a['excess']:.1%}")
     a, e = s("S2a"), s("B_ERC")
     loo = {k: s("S2a", f"loo_{k}") for k in ("NIFTYBEES", "GOLDBEES", "MON100", "LTGILTBEES")}
     say("S2a", a["sharpe"] < 0.3 or a["sharpe"] <= e["sharpe"] or any(v["sharpe"] < 0.3 or v["excess"] <= 0 for v in loo.values()),
         f"Sharpe {a['sharpe']:.2f} vs B_ERC {e['sharpe']:.2f}; without: " + ", ".join(f"{k} {v['sharpe']:.2f}/{v['excess']:+.1%}" for k, v in loo.items()))
     a, e, h = s("S2b"), s("B_5ETF"), s("S1")
     say("S2b", a["maxdd"] <= e["maxdd"] or a["sharpe"] < h["sharpe"], f"drawdown {a['maxdd']:.1%} vs fixed {e['maxdd']:.1%}; Sharpe {a['sharpe']:.2f} vs S1 {h['sharpe']:.2f}")
-    a, e = s("S6"), s("B_EW200")
-    say("S6", a["sharpe"] <= e["sharpe"], f"Sharpe {a['sharpe']:.2f} vs EW200 {e['sharpe']:.2f}")
-    a, e = s("S8"), s("B_S6TF")
-    say("S8", a["sharpe"] <= e["sharpe"], f"Sharpe {a['sharpe']:.2f} vs S6 with TF {e['sharpe']:.2f}")
-    a, e = s("S9"), s("B_EW200TF")
-    say("S9", a["cagr"] <= e["cagr"], f"CAGR {a['cagr']:.1%} vs EW200 with TF {e['cagr']:.1%}")
-    a, a2, e = s("S11"), s("S11", "slip2"), s("S9")
-    c = C.monthly_excess(nav("S11"))[C.PERIODS[KILL][0]:].corr(C.monthly_excess(nav("S9"))[C.PERIODS[KILL][0]:])
-    say("S11", a2["excess"] <= 0 or (c > 0.9 and a["sharpe"] <= e["sharpe"]), f"excess with double slippage {a2['excess']:.1%}; correlation with S9 {c:.2f}, Sharpe {a['sharpe']:.2f} vs {e['sharpe']:.2f}")
+    for t, k, w in (("S6", "sharpe", "B_EW200"), ("S8", "sharpe", "B_S6TF"), ("S8u", "sharpe", "S6"), ("S9", "cagr", "B_EW200TF"), ("S9u", "cagr", "B_EW200")):
+        a, e = s(t)[k], s(w)[k]
+        say(t, a <= e, f"{k} {a:.3f} vs {w} {e:.3f}")
+    for t, w in (("S11", "S9"), ("S11u", "S9u")):
+        a, a2, e = s(t), s(t, "slip2"), s(w)
+        x, y = (C.monthly_excess(nav(q)[C.PERIODS[KILL][0]:C.PERIODS[KILL][1]]) for q in (t, w))
+        c = x.corr(y)
+        say(t, a2["excess"] <= 0 or (c > 0.9 and a["sharpe"] <= e["sharpe"]),
+            f"excess with double slippage {a2['excess']:.1%}; correlation with {w} {c:.2f}, Sharpe {a['sharpe']:.2f} vs {e['sharpe']:.2f}")
+    return out
 
 
 def events(m, a="2011-01-01", b="2018-12-31", hold=60):
@@ -96,6 +102,7 @@ def events(m, a="2011-01-01", b="2018-12-31", hold=60):
     g = (d.event - d.match).groupby(d.date.dt.to_period("M")).mean()        # months as the unit: events overlap
     print(f"\nS12 event study {a[:4]}-{b[:4]}: {len(d)} events, net {d.event.mean():.2%}, matched {d.match.mean():.2%}, gap {(d.event - d.match).mean():+.2%} "
           f"(monthly t {g.mean() / g.std() * len(g) ** .5:.2f}); median gap {(d.event - d.match).median():+.2%}; matched also paying costs: {(d.event - d.match + d.cost).mean():+.2%}")
+    return d.event.mean() - d.match.mean()
 
 
 def losses(only=None):

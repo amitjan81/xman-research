@@ -25,7 +25,7 @@ def load(t, mode="base"):
 
 
 def boot(m, n=5000, block=6, seed=11):
-    """90% stationary-bootstrap range of annual Sharpe from monthly excess returns."""
+    """90% stationary-bootstrap ranges of annual Sharpe and of maximum drawdown, from monthly excess returns."""
     rng, x = np.random.default_rng(seed), m.to_numpy()
     k = len(x)
     idx = np.empty((n, k), int)
@@ -35,7 +35,9 @@ def boot(m, n=5000, block=6, seed=11):
     for j in range(1, k):
         idx[:, j] = np.where(jump[:, j], fresh[:, j], (idx[:, j - 1] + 1) % k)
     s = x[idx]
-    return np.percentile(s.mean(1) / s.std(1, ddof=1) * 12 ** .5, [5, 95])
+    w = np.cumprod(1 + s, axis=1)
+    dd = (w / np.maximum(np.maximum.accumulate(w, axis=1), 1.0) - 1).min(1)          # on monthly excess returns
+    return (*np.percentile(s.mean(1) / s.std(1, ddof=1) * 12 ** .5, [5, 95]), *np.percentile(dd, [5, 95]))
 
 
 def deflated(m, n_trials, sr_sd):
@@ -60,7 +62,7 @@ def main():
             m = C.metrics(d, p)
             r |= {f"{p}_{k}": m.get(k) for k in ("cagr", "excess", "vol", "sharpe", "t", "maxdd", "calmar")}
         ex[t] = C.monthly_excess(d["2011-01-01":])
-        r["sh_lo"], r["sh_hi"] = boot(ex[t])
+        r["sh_lo"], r["sh_hi"], r["dd_bad"], r["dd_good"] = boot(ex[t])
         s2 = load(t, "slip2")
         if C.FINAL and t in FAMILY:
             rk = ex[t]["2019":]
@@ -77,7 +79,12 @@ def main():
     T = R[R.family != "baseline"]
     sd = (T.all_sharpe / 12 ** .5).std()
     R["dsr"] = [deflated(ex[t], len(FAMILY), sd) if t in FAMILY else np.nan for t in R.index]
+    if "S4" in R.index:
+        print("S4 deflated Sharpe counting 19 trials + 89 BANKNIFTY + 9 condor option trials:", round(deflated(ex["S4"], 19 + 89 + 9, sd), 3))
     if C.FINAL:
+        R["below_S1"] = R.all_sharpe < R.at["S1", "all_sharpe"]
+        R["all_trials_avg_rank"] = (T.rank_sharpe.rank(ascending=False) + T.rank_calmar.rank(ascending=False)) / 2
+        T = R[R["pass"].eq(True)]                                    # rank only those that pass (DESIGN)
         for p in ("rank", "pre_final"):
             a = R.loc[T.index]
             R.loc[T.index, f"avg_{p}"] = (a[f"{p}_sharpe"].rank(ascending=False) + a[f"{p}_calmar"].rank(ascending=False)) / 2
@@ -105,13 +112,13 @@ def main():
         print("PASS, in rank order:", list(order))
         print("CHOSEN:", chosen[:5], "| next:", chosen[5:], "| skipped:", why)
         X.corr().round(2).to_csv(C.OUT / "corr.csv")
-        g = [c for c in R if c.startswith("g_")] + ["pass", "slip2_excess", "ex_best_year", "avg_rank", "pos_rank", "pos_pre_final"]
-        print(R.loc[T.index, g].sort_values("avg_rank").round(3).to_string())
+        g = [c for c in R if c.startswith("g_")] + ["pass", "slip2_excess", "ex_best_year", "avg_rank", "pos_rank", "pos_pre_final", "rank_gap_flag", "below_S1", "all_trials_avg_rank"]
+        print(R.loc[list(FAMILY), g].sort_values(["pass", "avg_rank"], ascending=[False, True]).round(3).to_string())
     R.to_csv(C.OUT / ("eval_final.csv" if C.FINAL else "eval_dev.csv"))
     for p in ("build", "check", *(("final", "rank") if C.FINAL else ()), "all"):
         c = [f"{p}_{k}" for k in ("cagr", "excess", "vol", "sharpe", "t", "maxdd", "calmar")]
         print(f"\n{p}\n" + R[c].rename(columns=lambda x: x[len(p) + 1:]).round(3).sort_values("sharpe", ascending=False).to_string())
-    print("\n90% Sharpe range and deflated Sharpe\n" + R[["sh_lo", "sh_hi", "dsr"]].round(2).to_string())
+    print("\n90% ranges for Sharpe and drawdown, and deflated Sharpe\n" + R[["sh_lo", "sh_hi", "dd_bad", "dd_good", "dsr"]].round(2).to_string())
 
 
 if __name__ == "__main__":

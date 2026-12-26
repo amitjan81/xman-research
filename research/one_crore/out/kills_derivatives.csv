@@ -1,27 +1,27 @@
 trial,test,killed,detail,counts
-S3,beats constant NIFTY on Sharpe and drawdown,True,"Sharpe -0.10 v 0.56, drawdown -13.6 v -19.1",True
-S4,beats delta-matched futures (excess and Sharpe),False,"excess 3.84 v 2.64, Sharpe 0.73 v 0.58",True
-S4,profit survives double slippage,False,excess 2.95,True
+S3,beats constant NIFTY on Sharpe and drawdown,True,"Sharpe -0.08 v 0.57, drawdown -13.4 v -18.9",True
+S4,beats delta-matched futures (excess and Sharpe),False,"excess 3.87 v 2.65, Sharpe 0.74 v 0.58",True
+S4,profit survives double slippage,False,excess 2.96,True
 S4,(shown) VIX split,False,build: high-VIX cycles +4.3 of -27.0 points (20 of 94 cycles),False
-S4,not all profit after VIX spikes,False,check: high-VIX cycles -3.0 of +13.9 points (6 of 48 cycles),True
-S4,(shown) VIX split,False,pre_final: high-VIX cycles +1.2 of -13.2 points (26 of 142 cycles),False
+S4,not all profit after VIX spikes,False,check: high-VIX cycles -3.0 of +14.0 points (6 of 48 cycles),True
+S4,(shown) VIX split,False,pre_final: high-VIX cycles +1.2 of -13.1 points (26 of 142 cycles),False
 S5,"window beats other days, build (t >= 1.5)",True,"6.8 v 2.5 bps a day, t of difference 0.78",True
 S5,"window beats other days, check (positive)",False,"20.2 v 2.6 bps a day, t of difference 1.59",True
-S7,"drawdown a third below E3, check",False,"S7 -10.9 v unhedged 100% invested -29.1, unhedged at 80% -23.3",True
+S7,"drawdown a third below E3, check",False,"S7 -10.8 v unhedged 100% invested -29.1, unhedged at 80% -23.3",True
 S7,"drawdown a third below E3, pre_final",False,"S7 -13.4 v unhedged 100% invested -29.1, unhedged at 80% -23.3",False
 S7,hedge costs at most 3 points a year to 2022,False,2.31 points a year,True
-S10,"excess positive, check",False,3.48,True
-S10,"(shown) MIDCPNIFTY hedge, not testable yet",False,"since 2022-02: -3.3% with MIDCPNIFTY, -3.9% with NIFTY, total excess (contract barely traded before 2023)",False
-S10,"(shown) size bet: regression on Midcap 50 less NIFTY, and NIFTY",False,"alpha 1.20% a year (t 0.55), size loading 0.31 (t 6.5), NIFTY -0.05 (t -1.2), 2012-03 on",False
+S10,"excess positive, check",False,3.34,True
+S10,"(shown) MIDCPNIFTY hedge, not testable yet",False,"since 2022-02: -3.4% with MIDCPNIFTY, -4.0% with NIFTY, total excess (contract barely traded before 2023)",False
+S10,"(shown) size bet: regression on Midcap 50 less NIFTY, and NIFTY",False,"alpha 1.28% a year (t 0.59), size loading 0.32 (t 6.6), NIFTY -0.04 (t -1.1), 2012-03 on",False
 S13,positive at double slippage,True,excess -1.46,True
-S13,"no industry above 60% of profit, check",True,"total -6.2 points; top Healthcare +23.0, Capital Goods +7.2, worst Financial Services -21.2, unmapped +2.3",True
+S13,"no industry above 60% of profit, check",False,"total -6.2 points; top Healthcare +23.0, Capital Goods +7.2, worst Financial Services -21.2, unmapped +2.3",True
 S13,"realised beta within 0.15, check",False,beta -0.007,True
 S13,"no industry above 60% of profit, pre_final",True,"total +27.6 points; top Healthcare +37.6, Information Technology +16.9, worst Financial Services -26.8, unmapped +11.9",False
 S13,"realised beta within 0.15, pre_final",False,beta -0.083,False
 S14,net per trade t >= 1.5 in build,False,"698 trades, mean 0.73% of notional, t 1.55",True
 S14,"both sides pay, build",False,"longs 0.88% (n 461, t 1.59), shorts 0.45% (n 237, t 0.51)",True
-S14,"both sides pay, check",True,"longs 0.90% (n 242, t 1.15), shorts -2.14% (n 107, t -1.77)",True
+S14,"both sides pay, check",True,"longs 0.90% (n 242, t 1.15), shorts -2.14% (n 107, t -1.76)",True
 S14,"both sides pay, pre_final",True,"longs 0.89% (n 703, t 1.96), shorts -0.36% (n 344, t -0.50)",False
-S15,beats S10,True,"Sharpe -0.25 v 0.42, excess -4.37 v 3.48",True
+S15,beats S10,True,"Sharpe -0.25 v 0.40, excess -4.38 v 3.34",True
 S15,"(shown) legs, check",False,"longs +20.7 points, shorts -40.0, NIFTY offset -0.9",False
 S15,"(shown) legs, pre_final",False,"longs +47.9 points, shorts -64.0, NIFTY offset +2.4",False

@@ -49,9 +49,8 @@ def nifty():
 
 
 def cash_index():
-    """Liquid-fund NAV less 0.2% a year, by calendar day."""
-    c = pd.read_parquet(REF / "cash.parquet").cash[:END]
-    return c * np.exp(-0.002 * np.arange(len(c)) / 365.25)
+    """Liquid-fund NAV by calendar day. The scheme is a regular plan, so its NAV is already net of fees."""
+    return pd.read_parquet(REF / "cash.parquet").cash[:END]
 
 
 def cash_returns(days):

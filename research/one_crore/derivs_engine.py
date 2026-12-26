@@ -25,20 +25,7 @@ RENAMED = {"ABSHEKINDS": "TRIDENT", "ANGAUTO": "ANGIND", "ANSALINFRA": "ANSALAPI
 
 # Absorbed company, successor, successor shares per old share, (Rs of preference shares per old share). A conversion is refused, and the
 # frozen half-price rule applies, if the terms are more than 30% away from the last price. Cash buy-outs keep the half-price rule.
-MERGED = [("SATYAMCOMP", "TECHM", 2 / 17), ("STER", "SSLT", 3 / 5), ("RANBAXY", "SUNPHARMA", 0.8), ("INGVYSYABK", "KOTAKBANK", 0.725),
-          ("CMC", "TCS", 79 / 100), ("CAIRN", "VEDL", 1.0, 40.0), ("ABIRLANUVO", "GRASIM", 1.5), ("BHARATFIN", "INDUSINDBK", 0.639),
-          ("GRUH", "BANDHANBNK", 0.568), ("CAPF", "IDFCFIRSTB", 13.9), ("MONSANTO", "BAYERCROP", 2 / 3), ("MINDTREE", "LTIM", 0.73),
-          ("GSKCONS", "HINDUNILVR", 4.39), ("SBBJ", "SBIN", 2.8), ("SBT", "SBIN", 2.2), ("DENABANK", "BANKBARODA", 0.11),
-          ("VIJAYABANK", "BANKBARODA", 0.402), ("CORPBANK", "UNIONBANK", 0.33), ("ANDHRABANK", "UNIONBANK", 0.325), ("ALBK", "INDIANB", 0.115),
-          ("SYNDIBANK", "CANBK", 0.158), ("ORIENTBANK", "PNB", 1.15), ("SHASUNPHAR", "STAR", 5 / 16), ("WYETH", "PFIZER", 0.7),
-          ("JSWISPAT", "JSWSTEEL", 1 / 72), ("TATASTLBSL", "TATASTEEL", 1 / 15), ("SHRIRAMCIT", "SHRIRAMFIN", 1.55), ("ADVANTA", "UPL", 1.0, 30.0),
-          ("KALINDEE", "TEXRAIL", 1.0), ("GEOMETRIC", "HCLTECH", 10 / 43, 68.0), ("INDIABULLS", "IBULHSGFIN", 1.0), ("DALMIABHA", "DALBHARAT", 2.0),
-          ("DISHMAN", "DCAL", 1.0), ("GUJRATGAS", "GUJGASLTD", 1.0),
-          # after the holdout date, untested here by design
-          ("HDFC", "HDFCBANK", 1.68), ("IDFC", "IDFCFIRSTB", 1.55), ("EQUITAS", "EQUITASBNK", 2.31), ("INOXLEISUR", "PVRINOX", 0.3),
-          ("UJJIVAN", "UJJIVANSFB", 11.6), ("TATASTLLP", "TATASTEEL", 6.7), ("TINPLATE", "TATASTEEL", 3.3), ("TATAMETALI", "TATASTEEL", 7.9),
-          ("TATACOFFEE", "TATACONSUM", 0.3), ("ISEC", "ICICIBANK", 0.67), ("TV18BRDCST", "NETWORK18", 1.72), ("JSWISPL", "JSWSTEEL", 1 / 22),
-          ("PEL", "PIRAMALFIN", 1.0)]
+from terms import CASH_EXIT, MERGED  # noqa: E402
 
 
 # ---------------------------------------------------------------- data
@@ -132,6 +119,7 @@ class Data:
             e.loc[seam, "ret"] = (e.c + e["div"]) / (pc * e.f) - 1
         lastid = e.sort_values("date").groupby("symbol").id.last()
         self.merged = {lastid[a]: (lastid.get(b), q, sum(x)) for a, b, q, *x in MERGED if a in lastid.index}
+        self.exits = {lastid[a]: p for a, p in CASH_EXIT.items() if a in lastid.index}
         fid = set(fsym.merge(e[["date", "symbol", "id"]], on=["date", "symbol"]).id)
         val = e.pivot(index="date", columns="id", values="value").reindex(cal).fillna(0.0).astype("float32")
         med = val.rolling(126).median()
@@ -518,9 +506,10 @@ class Book:
             else:
                 self.gone[k] = self.gone.get(k, 0) + 1
                 if self.gone[k] >= 20:
-                    self.log.append((D.cal[i], D.name[k], "vanished: sold at a share of the last price"))
+                    paid = self.vanish == 0.5 and k in D.exits
+                    self.log.append((D.cal[i], D.name[k], "cash exit" if paid else "vanished: sold at a share of the last price"))
                     for t in list(box):
-                        self._close(box, t, t.mark * self.vanish, "vanished")
+                        self._close(box, t, (D.exits[k] or t.mark) if paid else t.mark * self.vanish, "vanished")
                     del self.stk[k]
                     self.sorders.pop(k, None)
         for k in sorted(self.sorders, key=lambda k: self.sorders[k] - self.stock_value(k)):        # sales first

@@ -1,0 +1,20 @@
+trial,killed,reason
+S1,False,"drawdown -12.5% all years (limit 20%), excess 5.6%"
+S2a,True,"Sharpe 0.02 vs B_ERC 0.81; without: NIFTYBEES 0.24/+0.8%, GOLDBEES -0.05/-0.3%, MON100 -0.11/-0.5%, LTGILTBEES 0.10/+0.4%"
+S2b,False,drawdown -4.9% vs fixed -9.9%; Sharpe 0.87 vs S1 0.78
+S6,False,sharpe 0.575 vs B_EW200 0.422
+S8,False,sharpe 0.739 vs B_S6TF 0.482
+S8u,True,sharpe 0.569 vs S6 0.575
+S9,False,cagr 0.165 vs B_EW200TF 0.099
+S9u,False,cagr 0.230 vs B_EW200 0.126
+S11,False,"excess with double slippage 11.2%; correlation with S9 0.86, Sharpe 0.97 vs 0.87"
+S11u,False,"excess with double slippage 17.4%; correlation with S9u 0.90, Sharpe 1.03 vs 0.83"
+S12,True,"events less matched stocks, 2011-2018: -2.32%"
+S10,False,"excess positive, check"
+S13,True,positive at double slippage
+S14,True,"both sides pay, check"
+S15,True,beats S10
+S3,True,beats constant NIFTY on Sharpe and drawdown
+S4,False,beats delta-matched futures (excess and Sharpe) | profit survives double slippage | not all profit after VIX spikes
+S5,True,"window beats other days, build (t >= 1.5)"
+S7,False,"drawdown a third below E3, check | hedge costs at most 3 points a year to 2022"

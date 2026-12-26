@@ -129,7 +129,7 @@ def s13():
         q = cut(t[t.kind == "STK"], p)
         g = q.groupby("ind").r.sum().sort_values(ascending=False)
         tot = cut(t, p).r.sum()
-        add("S13", f"no industry above 60% of profit, {p}", tot <= 0 or g.drop("unmapped", errors="ignore").iloc[0] > 0.6 * tot,
+        add("S13", f"no industry above 60% of profit, {p}", tot > 0 and g.drop("unmapped", errors="ignore").iloc[0] > 0.6 * tot,
             f"total {tot:+.1f} points; top {g.index[0]} {g.iloc[0]:+.1f}, {g.index[1]} {g.iloc[1]:+.1f}, worst {g.index[-1]} {g.iloc[-1]:+.1f}, unmapped {g.get('unmapped', 0):+.1f}")
         d = nav("S13")[C.PERIODS[p][0]: C.PERIODS[p][1]]
         n = C.nifty().tri.pct_change().reindex(d.index)

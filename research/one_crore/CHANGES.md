@@ -42,3 +42,7 @@
   S15: the book's 126-day volatility is that of its own realised daily excess return. B_S10mid: beta to NIFTY MIDCAP 50 (MIDCAP SELECT has too little history), lot 17.1%, 2 bps.
 - 2026-12-26 | verify_derivatives.py | data [B] | Check (e) could not be done as asked: the minute files hold only the front weekly expiry, so the monthly chain is absent on all 36 S4 entry days. Replaced by exits (monthly is then the front
   expiry) and by strike choice on the front weekly chain.
+- 2026-12-26 | terms.py, engines, run_equity.py, common.py, evaluate.py, kills_all.py | [PM] Fable pre-final rulings applied, development data only: ETF books obey the 1% order cap
+  (uncapped shown as n_nocap); cash buy-outs pay the documented offer price (within 2% of the last price in every case), half price kept as n_half; swap terms for
+  9 more companies that disappeared after 2022, taken from a names-only list; extra 0.2% cash fee removed (regular plan NAV is already net); twin kill tests; S13 industry
+  test only when profit is positive; ranks among passers only; drawdown bootstrap; S4 deflation counting in-house option trials; S1 hurdle flag.

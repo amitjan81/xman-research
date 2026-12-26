@@ -235,8 +235,8 @@ def hist_stt(day):
     return 0.00125 if day < pd.Timestamp("2013-06-01") else 0.001
 
 
-STOCK_MODES = {"base": {}, "slip2": {"slip": 2.0}, "px": {"div": False}, "hist_stt": {"stt": hist_stt}, "loss": {"scrap": 0.0}, "n_scrapfull": {"scrap": 1.0}}
-ETF_MODES = {"base": {}, "slip2": {"slip": 2.0}, "px": {"div": False}, "n_vwapfill": {"mk": "vwap"}, "n_etfcap": {"cap": 0.01}}
+STOCK_MODES = {"base": {}, "slip2": {"slip": 2.0}, "px": {"div": False}, "hist_stt": {"stt": hist_stt}, "loss": {"scrap": 0.0, "exits": False}, "n_scrapfull": {"scrap": 1.0, "exits": False}, "n_half": {"exits": False}}
+ETF_MODES = {"base": {}, "slip2": {"slip": 2.0}, "px": {"div": False}, "n_vwapfill": {"mk": "vwap"}, "n_nocap": {"cap": None}}      # base obeys the 1% order cap (pre-final ruling 1)
 
 
 def shift(months):
@@ -301,7 +301,7 @@ def run(job):
     o = dict(o)
     stock = kind in ("ranked", "jump")
     m = SM if stock else EM[o.pop("mk", "open")]
-    o.setdefault("cap", 0.01 if stock else None)
+    o.setdefault("cap", 0.01)
     dec, K = BUILD[kind](m, **kw)
     d, tr = G.simulate(m, dec, CR, start(m), K, delay=0 if kind == "mix" else 1, **o)
     van = d.attrs.pop("vanished")
