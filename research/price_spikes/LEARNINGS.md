@@ -331,3 +331,14 @@ then pre-registered as a stock filter for the fade/continuation models and judge
   up −0.17 vs down −0.08), at both thresholds.
 - **Decision recommended:** stop developing intraday spike fades as a strategy. Optional, owner's
   choice: forward-log ≥200 quiet-tercile fade signals only to check fills and locks.
+
+## How often do bigger moves happen? (owner question 2026-12-26; counts only, `spike_counts.py`; not Fable-reviewed)
+F&O member months, liquid stocks (~200 a day in 2026). 200 bps was a MINIMUM, over 1-5 minutes, not the day's move.
+Average stocks per day in 2026 (232 days) at >= 2 / 3 / 4%:
+- within 5 min: 2.7 / 0.7 / 0.3 (2+ stocks on 19% of days at 3%, 7% at 4%); 157 and 71 stock-days in all.
+- within 30 min: 17.2 / 3.8 / 1.2;  within 60 min: 29.9 / 6.7 / 2.1.
+- close vs previous close: 50.6 / 23.5 / 11.1 (medians 42 / 17 / 8). Known only at the close: a rule must
+  use the first crossing, never the day's final move.
+- 5-min spikes >= 3% per year: 455, 427, 1148, 301, 191, 140, 260, 168, 157 (2018-2026).
+- Gap: 3%+ moves that build over 30-60 min were never tested. They are ~5-10x more frequent than 5-min ones
+  and large relative to costs. 3%+ 5-min spikes sit inside the 2%+ sample but were not tested on their own.
