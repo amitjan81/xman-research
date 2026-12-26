@@ -73,3 +73,4 @@
   a different column count changes the last digit (largest gap 2e-14). It now reports the gap and flags anything above 1e-9.
 - 2026-12-26 | overlay.py | clarification [D] | Early-warning description: a sign's level is the median over the six falls of its worst reading in the 20 sessions before the peak, and again of its reading when the broad index is
   first 5% down. Both levels use hindsight, which flatters the signs. Readings within 20 sessions of each other count as one alarm. A round trip is a "whipsaw" if the full book stood higher at the buy-back than at the sale.
+- 2026-12-26 | final_size.py, final_split.py | data | [PM] Fable ruling D2: S11u rerun with its order cap at a Rs 15 lakh sleeve (99% invested, not 86-90%). 20/15/30/25/10 fails (-15.8% uncapped); stepped down to 18/12/30/30/10 (-14.7%).

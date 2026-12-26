@@ -126,6 +126,8 @@ These figures do not yet take out S8's lucky filter date or the MON100 premium. 
 5. All rankings are inside the noise, and the idea stage had seen published index returns to 2026.
 
 ## 8. Final split
+**Superseded in part (final_size.py):** with S11u's order cap measured at Rs 15 lakh, 20/15/30/25/10 has a 1-in-10 fall of -15.8% and is withdrawn. The split is now 18/12/30/30/10; see REPORT.md section 3. The tables below that mention 20/15 are the earlier version.
+
 S11u* is S11u with its 1 November 2024 rebalance (a one-hour Diwali session) moved to 4 November. It returns slightly less than the frozen run, so it is used here.
 
 | | 2021-26 return | Sharpe | Worst fall | 2011-26 return | Sharpe | Worst fall |

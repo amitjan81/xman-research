@@ -4,71 +4,71 @@ S2b,JUNIORBEES,above 10-month average,0.04846883825175463,True,600000.0,0.0,776.
 S2b,GOLDBEES,below 10-month average,-0.14969572689309352,False,0.0,600000.0,102.81,0.0,,,with S11u*
 S2b,MON100,"below 10-month average, premium 26.1% (now 12.1%)",-0.05920094630194461,False,0.0,600000.0,283.5,0.0,,,with S11u*
 S2b,LTGILTBEES,above 10-month average,0.0053232970535381785,True,600000.0,0.0,29.89,0.017640040650344715,,,with S11u*
-S1,NIFTYBEES,always held,,,500000.0,0.0,288.53,0.0002763934949119168,,,with S11u*
-S1,JUNIORBEES,always held,,,375000.0,0.0,776.48,0.0015135859083962372,,,with S11u*
-S1,GOLDBEES,always held,,,500000.0,0.0,102.81,0.00017733446434127219,,,with S11u*
-S1,liquid fund,always held,,,0.0,1125000.0,,,,,with S11u*
+S1,NIFTYBEES,always held,,,600000.0,0.0,288.53,0.0003316721938943001,,,with S11u*
+S1,JUNIORBEES,always held,,,450000.0,0.0,776.48,0.0018163030900754846,,,with S11u*
+S1,GOLDBEES,always held,,,600000.0,0.0,102.81,0.00021280135720952662,,,with S11u*
+S1,liquid fund,always held,,,0.0,1350000.0,,,,,with S11u*
 CASH,liquid fund,kept free,,,0.0,1000000.0,,,,,with S11u*
-S8,LAURUSLABS,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,2916.0,,22.0,False,with S11u*
-S8,SONACOMS,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,973.95,,68.0,True,with S11u*
-S8,DIVISLAB,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,12929.0,,5.0,True,with S11u*
-S8,FEDERALBNK,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,341.1,,195.0,True,with S11u*
-S8,AUROPHARMA,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,1928.5,,34.0,True,with S11u*
-S8,NYKAA,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,375.75,,177.0,True,with S11u*
-S8,BOSCHLTD,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,2900.0,,22.0,False,with S11u*
-S8,ABB,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,7570.0,,8.0,True,with S11u*
-S8,ZYDUSLIFE,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,1310.2,,50.0,True,with S11u*
-S8,GLENMARK,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,3292.8,,20.0,True,with S11u*
-S8,ADANIPORTS,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,1797.3,,37.0,True,with S11u*
-S8,BHARATFORG,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,1840.9,,36.0,True,with S11u*
-S8,TVSMOTOR,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,4240.0,,15.0,True,with S11u*
-S8,TORNTPHARM,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,5115.0,,13.0,True,with S11u*
-S8,TECHM,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,890.7,,74.0,False,with S11u*
-S8,BAJAJ-AUTO,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,10385.0,,6.0,True,with S11u*
-S8,PHOENIXLTD,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,2296.9,,29.0,True,with S11u*
-S8,RBLBANK,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,415.5,,160.0,True,with S11u*
-S8,HINDALCO,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,919.55,,72.0,False,with S11u*
-S8,TITAN,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,4776.0,,13.0,True,with S11u*
-S8,APOLLOHOSP,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,9457.5,,7.0,True,with S11u*
-S8,INDHOTEL,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,880.0,,75.0,True,with S11u*
-S8,JSWSTEEL,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,1309.4,,50.0,True,with S11u*
-S8,KOTAKBANK,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,510.0,,130.0,True,with S11u*
-S8,MARICO,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,950.0,,70.0,True,with S11u*
-S8,DRREDDY,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,1329.5,,50.0,False,with S11u*
-S8,GRASIM,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,3123.4,,21.0,False,with S11u*
-S8,OIL,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,416.3,,160.0,False,with S11u*
-S8,HAL,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,5678.0,,11.0,True,with S11u*
-S8,JSWENERGY,"invested, signal of 2026-11-30",,,66666.66666666667,0.0,475.1,,140.0,False,with S11u*
-S11u*,RADICO,"invested, signal of 2026-11-30",,,50000.0,0.0,4235.0,,11.0,False,with S11u*
-S11u*,AUROPHARMA,"invested, signal of 2026-11-30",,,50000.0,0.0,1928.5,,25.0,True,with S11u*
-S11u*,TFCILTD,"invested, signal of 2026-11-30",,,50000.0,0.0,161.12,,310.0,False,with S11u*
-S11u*,ANANDRATHI,"invested, signal of 2026-11-30",,,50000.0,0.0,2480.0,,20.0,False,with S11u*
-S11u*,BOSCHLTD,"invested, signal of 2026-11-30",,,50000.0,0.0,2900.0,,17.0,False,with S11u*
-S11u*,GCSL,"invested, signal of 2026-11-30",,,50000.0,0.0,878.8,,56.0,False,with S11u*
-S11u*,AETHER,"invested, signal of 2026-11-30",,,50000.0,0.0,2084.8,,23.0,True,with S11u*
-S11u*,TORNTPHARM,"invested, signal of 2026-11-30",,,50000.0,0.0,5115.0,,9.0,False,with S11u*
-S11u*,LUMAXTECH,"invested, signal of 2026-11-30",,,50000.0,0.0,2594.8,,19.0,True,with S11u*
-S11u*,SBC,"invested, signal of 2026-11-30",,,50000.0,0.0,79.34,,630.0,False,with S11u*
-S11u*,SONACOMS,"invested, signal of 2026-11-30",,,50000.0,0.0,973.95,,51.0,False,with S11u*
-S11u*,NYKAA,"invested, signal of 2026-11-30",,,50000.0,0.0,375.75,,133.0,True,with S11u*
-S11u*,ACUTAAS,"invested, signal of 2026-11-30",,,50000.0,0.0,4540.0,,11.0,True,with S11u*
-S11u*,NAVINFLUOR,"invested, signal of 2026-11-30",,,50000.0,0.0,12005.0,,4.0,True,with S11u*
-S11u*,SHREEJISPG,"invested, signal of 2026-11-30",,,50000.0,0.0,938.3,,53.0,False,with S11u*
-S11u*,WELSPUNLIV,"invested, signal of 2026-11-30",,,50000.0,0.0,266.9,,187.0,False,with S11u*
-S11u*,SANSERA,"invested, signal of 2026-11-30",,,50000.0,0.0,5393.2,,9.0,True,with S11u*
-S11u*,INDHOTEL,"invested, signal of 2026-11-30",,,50000.0,0.0,880.0,,56.0,False,with S11u*
-S11u*,LALPATHLAB,"invested, signal of 2026-11-30",,,50000.0,0.0,1941.2,,25.0,False,with S11u*
-S11u*,SHYAMMETL,"invested, signal of 2026-11-30",,,50000.0,0.0,1258.0,,39.0,False,with S11u*
-S11u*,PPLPHARMA,"invested, signal of 2026-11-30",,,50000.0,0.0,271.21,,184.0,True,with S11u*
-S11u*,PVRINOX,"invested, signal of 2026-11-30",,,50000.0,0.0,1617.6,,30.0,False,with S11u*
-S11u*,ZYDUSLIFE,"invested, signal of 2026-11-30",,,50000.0,0.0,1310.2,,38.0,False,with S11u*
-S11u*,FEDERALBNK,"invested, signal of 2026-11-30",,,50000.0,0.0,341.1,,146.0,False,with S11u*
-S11u*,PHOENIXLTD,"invested, signal of 2026-11-30",,,50000.0,0.0,2296.9,,21.0,False,with S11u*
-S11u*,360ONE,"invested, signal of 2026-11-30",,,50000.0,0.0,1233.7,,40.0,False,with S11u*
-S11u*,PRESTIGE,"invested, signal of 2026-11-30",,,50000.0,0.0,1655.7,,30.0,False,with S11u*
-S11u*,OBEROIRLTY,"invested, signal of 2026-11-30",,,50000.0,0.0,1760.0,,28.0,False,with S11u*
-S11u*,PETRONET,"invested, signal of 2026-11-30",,,50000.0,0.0,339.9,,147.0,False,with S11u*
-S11u*,MANKIND,"invested, signal of 2026-11-30",,,50000.0,0.0,2810.0,,17.0,True,with S11u*
+S8,LAURUSLABS,"invested, signal of 2026-11-30",,,60000.0,0.0,2916.0,,20.0,False,with S11u*
+S8,SONACOMS,"invested, signal of 2026-11-30",,,60000.0,0.0,973.95,,61.0,True,with S11u*
+S8,DIVISLAB,"invested, signal of 2026-11-30",,,60000.0,0.0,12929.0,,4.0,True,with S11u*
+S8,FEDERALBNK,"invested, signal of 2026-11-30",,,60000.0,0.0,341.1,,175.0,True,with S11u*
+S8,AUROPHARMA,"invested, signal of 2026-11-30",,,60000.0,0.0,1928.5,,31.0,True,with S11u*
+S8,NYKAA,"invested, signal of 2026-11-30",,,60000.0,0.0,375.75,,159.0,True,with S11u*
+S8,BOSCHLTD,"invested, signal of 2026-11-30",,,60000.0,0.0,2900.0,,20.0,False,with S11u*
+S8,ABB,"invested, signal of 2026-11-30",,,60000.0,0.0,7570.0,,7.0,True,with S11u*
+S8,ZYDUSLIFE,"invested, signal of 2026-11-30",,,60000.0,0.0,1310.2,,45.0,True,with S11u*
+S8,GLENMARK,"invested, signal of 2026-11-30",,,60000.0,0.0,3292.8,,18.0,True,with S11u*
+S8,ADANIPORTS,"invested, signal of 2026-11-30",,,60000.0,0.0,1797.3,,33.0,True,with S11u*
+S8,BHARATFORG,"invested, signal of 2026-11-30",,,60000.0,0.0,1840.9,,32.0,True,with S11u*
+S8,TVSMOTOR,"invested, signal of 2026-11-30",,,60000.0,0.0,4240.0,,14.0,True,with S11u*
+S8,TORNTPHARM,"invested, signal of 2026-11-30",,,60000.0,0.0,5115.0,,11.0,True,with S11u*
+S8,TECHM,"invested, signal of 2026-11-30",,,60000.0,0.0,890.7,,67.0,False,with S11u*
+S8,BAJAJ-AUTO,"invested, signal of 2026-11-30",,,60000.0,0.0,10385.0,,5.0,True,with S11u*
+S8,PHOENIXLTD,"invested, signal of 2026-11-30",,,60000.0,0.0,2296.9,,26.0,True,with S11u*
+S8,RBLBANK,"invested, signal of 2026-11-30",,,60000.0,0.0,415.5,,144.0,True,with S11u*
+S8,HINDALCO,"invested, signal of 2026-11-30",,,60000.0,0.0,919.55,,65.0,False,with S11u*
+S8,TITAN,"invested, signal of 2026-11-30",,,60000.0,0.0,4776.0,,12.0,True,with S11u*
+S8,APOLLOHOSP,"invested, signal of 2026-11-30",,,60000.0,0.0,9457.5,,6.0,True,with S11u*
+S8,INDHOTEL,"invested, signal of 2026-11-30",,,60000.0,0.0,880.0,,68.0,True,with S11u*
+S8,JSWSTEEL,"invested, signal of 2026-11-30",,,60000.0,0.0,1309.4,,45.0,True,with S11u*
+S8,KOTAKBANK,"invested, signal of 2026-11-30",,,60000.0,0.0,510.0,,117.0,True,with S11u*
+S8,MARICO,"invested, signal of 2026-11-30",,,60000.0,0.0,950.0,,63.0,True,with S11u*
+S8,DRREDDY,"invested, signal of 2026-11-30",,,60000.0,0.0,1329.5,,45.0,False,with S11u*
+S8,GRASIM,"invested, signal of 2026-11-30",,,60000.0,0.0,3123.4,,19.0,False,with S11u*
+S8,OIL,"invested, signal of 2026-11-30",,,60000.0,0.0,416.3,,144.0,False,with S11u*
+S8,HAL,"invested, signal of 2026-11-30",,,60000.0,0.0,5678.0,,10.0,True,with S11u*
+S8,JSWENERGY,"invested, signal of 2026-11-30",,,60000.0,0.0,475.1,,126.0,False,with S11u*
+S11u*,RADICO,"invested, signal of 2026-11-30",,,40000.0,0.0,4235.0,,9.0,False,with S11u*
+S11u*,AUROPHARMA,"invested, signal of 2026-11-30",,,40000.0,0.0,1928.5,,20.0,True,with S11u*
+S11u*,TFCILTD,"invested, signal of 2026-11-30",,,40000.0,0.0,161.12,,248.0,False,with S11u*
+S11u*,ANANDRATHI,"invested, signal of 2026-11-30",,,40000.0,0.0,2480.0,,16.0,False,with S11u*
+S11u*,BOSCHLTD,"invested, signal of 2026-11-30",,,40000.0,0.0,2900.0,,13.0,False,with S11u*
+S11u*,GCSL,"invested, signal of 2026-11-30",,,40000.0,0.0,878.8,,45.0,False,with S11u*
+S11u*,AETHER,"invested, signal of 2026-11-30",,,40000.0,0.0,2084.8,,19.0,True,with S11u*
+S11u*,TORNTPHARM,"invested, signal of 2026-11-30",,,40000.0,0.0,5115.0,,7.0,False,with S11u*
+S11u*,LUMAXTECH,"invested, signal of 2026-11-30",,,40000.0,0.0,2594.8,,15.0,True,with S11u*
+S11u*,SBC,"invested, signal of 2026-11-30",,,40000.0,0.0,79.34,,504.0,False,with S11u*
+S11u*,SONACOMS,"invested, signal of 2026-11-30",,,40000.0,0.0,973.95,,41.0,False,with S11u*
+S11u*,NYKAA,"invested, signal of 2026-11-30",,,40000.0,0.0,375.75,,106.0,True,with S11u*
+S11u*,ACUTAAS,"invested, signal of 2026-11-30",,,40000.0,0.0,4540.0,,8.0,True,with S11u*
+S11u*,NAVINFLUOR,"invested, signal of 2026-11-30",,,40000.0,0.0,12005.0,,3.0,True,with S11u*
+S11u*,SHREEJISPG,"invested, signal of 2026-11-30",,,40000.0,0.0,938.3,,42.0,False,with S11u*
+S11u*,WELSPUNLIV,"invested, signal of 2026-11-30",,,40000.0,0.0,266.9,,149.0,False,with S11u*
+S11u*,SANSERA,"invested, signal of 2026-11-30",,,40000.0,0.0,5393.2,,7.0,True,with S11u*
+S11u*,INDHOTEL,"invested, signal of 2026-11-30",,,40000.0,0.0,880.0,,45.0,False,with S11u*
+S11u*,LALPATHLAB,"invested, signal of 2026-11-30",,,40000.0,0.0,1941.2,,20.0,False,with S11u*
+S11u*,SHYAMMETL,"invested, signal of 2026-11-30",,,40000.0,0.0,1258.0,,31.0,False,with S11u*
+S11u*,PPLPHARMA,"invested, signal of 2026-11-30",,,40000.0,0.0,271.21,,147.0,True,with S11u*
+S11u*,PVRINOX,"invested, signal of 2026-11-30",,,40000.0,0.0,1617.6,,24.0,False,with S11u*
+S11u*,ZYDUSLIFE,"invested, signal of 2026-11-30",,,40000.0,0.0,1310.2,,30.0,False,with S11u*
+S11u*,FEDERALBNK,"invested, signal of 2026-11-30",,,40000.0,0.0,341.1,,117.0,False,with S11u*
+S11u*,PHOENIXLTD,"invested, signal of 2026-11-30",,,40000.0,0.0,2296.9,,17.0,False,with S11u*
+S11u*,360ONE,"invested, signal of 2026-11-30",,,40000.0,0.0,1233.7,,32.0,False,with S11u*
+S11u*,PRESTIGE,"invested, signal of 2026-11-30",,,40000.0,0.0,1655.7,,24.0,False,with S11u*
+S11u*,OBEROIRLTY,"invested, signal of 2026-11-30",,,40000.0,0.0,1760.0,,22.0,False,with S11u*
+S11u*,PETRONET,"invested, signal of 2026-11-30",,,40000.0,0.0,339.9,,117.0,False,with S11u*
+S11u*,MANKIND,"invested, signal of 2026-11-30",,,40000.0,0.0,2810.0,,14.0,True,with S11u*
 S2b,NIFTYBEES,above 10-month average,0.08835834503650664,True,600000.0,0.0,288.53,0.0003316721938943001,,,without S11u
 S2b,JUNIORBEES,above 10-month average,0.04846883825175463,True,600000.0,0.0,776.48,0.0024217374534339794,,,without S11u
 S2b,GOLDBEES,below 10-month average,-0.14969572689309352,False,0.0,600000.0,102.81,0.0,,,without S11u

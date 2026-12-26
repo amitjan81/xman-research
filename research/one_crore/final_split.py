@@ -196,7 +196,7 @@ def main(cache):
     JOB.update(pre=R.Boot(R.PRE), six=R.Boot(slice(SIX, "2026-12-24")), now=now)
     core = pd.Series(CORE)
     todo = [(f"x={x}", mix(x / 100)) for x in (25, 30, 35, 40, 45, 50)] + [("core 30/0/30/30/10", core)]
-    for a in ((20, 15, 30, 25), (20, 15, 25, 30), (20, 10, 30, 30), (15, 10, 35, 30), (15, 10, 30, 35), (25, 15, 25, 25), (25, 10, 25, 30), (25, 10, 30, 25), (15, 15, 30, 30)):
+    for a in ((20, 15, 30, 25), (20, 15, 25, 30), (20, 10, 30, 30), (15, 10, 35, 30), (15, 10, 30, 35), (25, 15, 25, 25), (25, 10, 25, 30), (25, 10, 30, 25), (15, 15, 30, 30), (18, 12, 30, 30)):
         todo.append(("round " + "/".join(map(str, a)) + "/10", pd.Series(dict(zip(("S8", STAR, "S2b", "S1", "CASH"), np.array([*a, 10]) / 100)))))
     with mp.get_context("fork").Pool(4) as p:
         F = dict(p.map(one, todo, chunksize=1))
