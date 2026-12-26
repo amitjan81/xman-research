@@ -1,6 +1,6 @@
 # Does a steady climb beat a lottery jump? Quality score for the 52-week-high strategy (S11u)
 Owner idea, 2026-12-26: "consistent performer vs lottery stock jump ... a stock makes two moves to reach 52 week high compared to other stock which makes 50 moves then the one with 50 moves is better".
-**Draft v1, written before any run; for Fable design review.** Window 2021-01 to 2026-12 (seen data; older prices only for warm-up). A pass is a candidate for paper trading, not proof.
+**v2, FROZEN before any run; Fable review APPROVE WITH CHANGES, all applied (section at the end wins).** Window 2021-01 to 2026-12 (seen data; older prices only for warm-up). A pass is a candidate for paper trading, not proof.
 
 ## Measures (past 252 sessions ending at the signal close, adjusted prices, textbook definitions)
 | | Measure | Better when |
@@ -26,3 +26,13 @@ S11u as frozen, and 500 random picks of 30 from the same 90 with the same keep r
 
 ## Not possible
 Business quality (profit growth, debt, cash flow, pledging) needs figures as known on each past date. We have no free source, and today's figures would leak the future.
+
+## Fable rulings (frozen)
+- **Definitions:** 252 sessions to the signal close, on adjusted returns. Zero-return days count as neither up nor down but stay in the 252. Fewer than 200 traded days = worst quality rank, not removed. M1 includes the last month
+  (skip-month version shown only). M3 = R-squared x sign of the slope. V1 = mean of the four ranks within the 90; ties by the 12-1 return.
+- **Comparator S11u\*:** rerun on the same basis as every variant: Rs 15 lakh start, fresh on the last close of 2020, 1% cap at that size. A trade day that is a special session (market traded value under 40% of its 20-session median)
+  moves to the next normal session.
+- **Placebo:** same pool, buy and keep rules, quality order replaced by a random order redrawn every month; 1,000 runs per version, fixed seed, same costs.
+- **Pass = all of:** (a) Sharpe above S11u\*; (b) worst fall no deeper; (c) 97.5th percentile or better on Sharpe (the main evidence); (d) higher return than its own reverse (worst 30) in 2021-23 and in 2024-26;
+  (e) (a) at doubled slippage; (f) (a) at the median of 20 monthly reading days. If both pass, V1 is offered.
+- **Power:** if a version shares more than 20 of 30 names with S11u\* on average, say the test is weak. Six seen years cannot show that the tilt works out of sample; a pass earns paper trading, not capital.
